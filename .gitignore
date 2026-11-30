@@ -45,3 +45,6 @@ example
 
 # local drafts
 scratch/
+
+# Claude Code local config
+.claude/
