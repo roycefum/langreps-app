@@ -1,4 +1,5 @@
-import { useState } from "react";
+import type React from "react";
+import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { BackButton } from "@/components/back-button";
@@ -13,12 +14,15 @@ export default function ListDetails() {
   const { pairs, addPair, savedListId, sourceLanguage, targetLanguage, hasUnsavedChanges } = usePairs();
   const [sourceWord, setSourceWord] = useState("");
   const [targetWord, setTargetWord] = useState("");
+  const sourceInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   function handleAdd() {
     if (!sourceWord.trim() || !targetWord.trim()) return;
     addPair(sourceWord.trim(), targetWord.trim());
     setSourceWord("");
     setTargetWord("");
+    // Back to the first box, ready for the next word.
+    sourceInputRef.current?.focus();
   }
 
   return (
@@ -38,6 +42,7 @@ export default function ListDetails() {
       <PairsReview source="manual">
         <View style={styles.wordEntry}>
           <TextInput
+            ref={sourceInputRef}
             style={[shared.input, shared.wordInput]}
             placeholder={t("source_word_placeholder_dynamic", { language: sourceLanguage })}
             placeholderTextColor={colors.placeholder}
