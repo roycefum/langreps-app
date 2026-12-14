@@ -21,7 +21,7 @@ type Mode = "login" | "signup";
 
 export default function Login() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, errorText } = useI18n();
   const { login, signup } = useAuth();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
@@ -54,7 +54,7 @@ export default function Login() {
         );
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_generic"));
+      setError(errorText(e, "error_generic"));
     } finally {
       setIsSubmitting(false);
     }

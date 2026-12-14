@@ -33,7 +33,7 @@ export function AppSplash() {
   return (
     <View style={[shared.screenCentered, styles.container]}>
       <Animated.View style={{ opacity, transform: [{ scale }] }}>
-        <Text style={styles.title}>{t("app_name")}</Text>
+        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.4}>{t("app_name")}</Text>
         <Text style={styles.tagline}>{t("splash_tagline")}</Text>
       </Animated.View>
       <Text style={styles.copyright}>{t("splash_copyright")}</Text>

@@ -15,7 +15,7 @@ type Attempt = {
 };
 
 export default function QuizResults() {
-  const { t } = useI18n();
+  const { t, errorText } = useI18n();
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,7 +33,7 @@ export default function QuizResults() {
         if (!cancelled) setAttempts(result.attempts);
       } catch (e) {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : t("error_loading_results"));
+          setError(errorText(e, "error_loading_results"));
         }
       } finally {
         if (!cancelled) setIsLoading(false);

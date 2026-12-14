@@ -22,13 +22,14 @@ import { SpeakButton } from "@/components/speak-button";
 import { PressButton } from "@/components/press-button";
 import { colors, shared } from "@/constants/styles";
 import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/lib/toast";
 import { useQuiz } from "@/lib/quiz-context";
 import { removeAccents } from "@/lib/text";
-import { TENSES_BY_LANGUAGE } from "@/lib/types";
 
 export default function Quiz() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, tenseLabel } = useI18n();
+  const { showToast } = useToast();
   const {
     questions,
     currentIndex,
@@ -40,6 +41,7 @@ export default function Quiz() {
     skipQuestion,
     nextQuestion,
     targetLanguage,
+    sessionId,
   } = useQuiz();
   const [answer, setAnswer] = useState("");
   const [showWordList, setShowWordList] = useState(false);
@@ -67,7 +69,7 @@ export default function Quiz() {
   const currentQuestion = questions[currentIndex];
   const total = questions.length;
   const currentTenseLabel = currentQuestion.tense
-    ? TENSES_BY_LANGUAGE[targetLanguage]?.find((tense) => tense.value === currentQuestion.tense)?.label
+    ? tenseLabel(targetLanguage, currentQuestion.tense)
     : null;
 
   function handleSubmit() {
@@ -91,7 +93,7 @@ export default function Quiz() {
         Submit is never covered; the question sits near the top for the same
         reason (see styles.body). */}
     <KeyboardAvoidingView style={shared.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <BackButton href="/" />
+      <BackButton href="/" onLeave={() => sessionId && showToast(t("quiz_saved_toast"))} />
 
       <ProgressBar progress={currentIndex / total} />
 

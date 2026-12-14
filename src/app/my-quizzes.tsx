@@ -13,7 +13,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
 import { inMode, quizDirection, useMode } from "@/lib/mode-context";
 import { useQuiz } from "@/lib/quiz-context";
-import { TENSES_BY_LANGUAGE, type Question } from "@/lib/types";
+import { type Question } from "@/lib/types";
 
 type ListSummary = {
   id: string;
@@ -52,7 +52,7 @@ const browseListsButtonStyle = StyleSheet.flatten([
 
 export default function MyQuizzes() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, errorText, tenseLabel } = useI18n();
   const { startQuiz } = useQuiz();
   const { userId } = useAuth();
   const { mode } = useMode();
@@ -109,7 +109,7 @@ export default function MyQuizzes() {
       setSessions(sessionsResult.sessions.filter((s) => modeListIds.has(s.list_id)));
       setCompletedSessions(completedResult.sessions.filter((s) => modeListIds.has(s.list_id)));
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_loading_quizzes"));
+      setError(errorText(e, "error_loading_quizzes"));
     } finally {
       setIsLoading(false);
     }
@@ -173,7 +173,7 @@ export default function MyQuizzes() {
               await apiRequest(`/quiz-sessions/${session.id}`, { method: "DELETE" });
               setSessions((prev) => prev.filter((s) => s.id !== session.id));
             } catch (e) {
-              setError(e instanceof Error ? e.message : t("error_deleting_quiz"));
+              setError(errorText(e, "error_deleting_quiz"));
             }
           },
         },
@@ -202,7 +202,7 @@ export default function MyQuizzes() {
                 prev.filter((s) => s.session_id !== session.session_id)
               );
             } catch (e) {
-              setError(e instanceof Error ? e.message : t("error_deleting_quiz"));
+              setError(errorText(e, "error_deleting_quiz"));
             }
           },
         },
@@ -258,7 +258,7 @@ export default function MyQuizzes() {
               await load();
             } catch (e) {
               setError(
-                e instanceof Error ? e.message : t("error_deleting_quizzes_bulk")
+                errorText(e, "error_deleting_quizzes_bulk")
               );
               await load();
             } finally {
@@ -320,7 +320,7 @@ export default function MyQuizzes() {
               await load();
             } catch (e) {
               setError(
-                e instanceof Error ? e.message : t("error_deleting_quizzes_bulk")
+                errorText(e, "error_deleting_quizzes_bulk")
               );
               await load();
             } finally {
@@ -364,7 +364,7 @@ export default function MyQuizzes() {
         ) : (
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={shared.hint}>{t("quizzes_in_progress_count_template", { count: sessions.length })}</Text>
+              <Text style={styles.inProgressTitle}>{t("quizzes_in_progress_count_template", { count: sessions.length })}</Text>
               {selectMode ? (
                 <View style={styles.headerActions}>
                   <Pressable style={styles.tapTarget} onPress={toggleSelectAll}>
@@ -421,8 +421,8 @@ export default function MyQuizzes() {
               // were explicitly chosen.
               const sessionTenseLabels = (session.verb_tense ?? "")
                 .split(",")
-                .map((value) => TENSES_BY_LANGUAGE[list?.target_language ?? ""]?.find((t) => t.value === value)?.label)
-                .filter((label): label is string => !!label);
+                .filter((value) => !!value)
+                .map((value) => tenseLabel(list?.target_language ?? "", value));
               const typeLine = !list
                 ? null
                 : list.list_type === "verb"
@@ -597,6 +597,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: "700",
+  },
+  // The count of saved, resumable quizzes: big enough that a learner sees at a
+  // glance their progress is kept and waiting.
+  inProgressTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: colors.text,
   },
   sectionHeaderRow: {
     flexDirection: "row",

@@ -10,6 +10,8 @@ type DropdownProps = {
   value: string;
   onChange: (value: string) => void;
   options: readonly string[];
+  // Shown text for a value; values stay as they are (stored, sent to the API).
+  getLabel?: (value: string) => string;
   disabled?: boolean;
 };
 
@@ -25,7 +27,7 @@ const EDGE_MARGIN = 16;
 // for a field that's just one of several settings on a builder screen.
 // The options open as a menu anchored right under the field (or above it
 // when there's no room below), not as a sheet at the bottom of the screen.
-export function Dropdown({ value, onChange, options, disabled }: DropdownProps) {
+export function Dropdown({ value, onChange, options, getLabel, disabled }: DropdownProps) {
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   // ComponentRef gives the instance type (with measureInWindow) — React Native
   // 0.88's strict types no longer accept the component type itself as the ref type.
@@ -57,7 +59,7 @@ export function Dropdown({ value, onChange, options, disabled }: DropdownProps) 
           style={[shared.input, styles.button, styles.selector, disabled && styles.disabled]}
           onPress={open}
         >
-          <Text style={styles.value}>{value}</Text>
+          <Text style={styles.value}>{getLabel ? getLabel(value) : value}</Text>
           {/* Without this, a Dropdown looked identical to a plain, static
               text field — nothing signaled it was tappable/editable. */}
           <Text style={styles.chevron}>▾</Text>
@@ -88,7 +90,7 @@ export function Dropdown({ value, onChange, options, disabled }: DropdownProps) 
                         }}
                       >
                         <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                          {item}
+                          {getLabel ? getLabel(item) : item}
                         </Text>
                       </Pressable>
                     );

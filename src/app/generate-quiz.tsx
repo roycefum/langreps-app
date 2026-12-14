@@ -50,7 +50,7 @@ type QuizInsight = {
 
 export default function GenerateQuiz() {
   const router = useRouter();
-  const { t, locale } = useI18n();
+  const { t, locale, errorText, languageName, tenseLabel } = useI18n();
   const { pairs, sourceLanguage: listSource, targetLanguage: listTarget, listType, savedListId, listName } = usePairs();
   const { mode: languageMode } = useMode();
   // The list's direction is only which column comes first; the quiz itself
@@ -87,8 +87,7 @@ export default function GenerateQuiz() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
   const tenseOptions = TENSES_BY_LANGUAGE[targetLanguage] ?? [];
-  const tenseLabels = tenseOptions.map((tense) => tense.label);
-  const selectedTenseLabel = tenseOptions.find((tense) => tense.value === verbTense)?.label ?? "";
+  const tenseValues = tenseOptions.map((tense) => tense.value);
 
   useEffect(() => {
     getLanguagePairSettings(sourceLanguage, targetLanguage).then((settings) =>
@@ -257,7 +256,7 @@ export default function GenerateQuiz() {
       });
       router.push("/quiz");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_generating_quiz"));
+      setError(errorText(e, "error_generating_quiz"));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {
         // No-op on platforms/devices without haptic support (e.g. web).
       });
@@ -326,11 +325,10 @@ export default function GenerateQuiz() {
             <View style={styles.tenseField}>
               <Text style={shared.fieldLabel}>{t("tense_label")}</Text>
               <Dropdown
-                value={selectedTenseLabel}
-                onChange={(label) =>
-                  setVerbTense(tenseOptions.find((tense) => tense.label === label)?.value ?? verbTense)
-                }
-                options={tenseLabels}
+                value={verbTense}
+                onChange={setVerbTense}
+                options={tenseValues}
+                getLabel={(value) => tenseLabel(targetLanguage, value)}
               />
             </View>
           )}
@@ -347,7 +345,7 @@ export default function GenerateQuiz() {
       {listType === "Vocab" && (
         <Animated.View style={styles.countRow} layout={LinearTransition}>
           <Text style={shared.fieldLabel}>
-            {t("flip_toggle_label", { target: targetLanguage, source: sourceLanguage })}
+            {t("flip_toggle_label", { target: languageName(targetLanguage), source: languageName(sourceLanguage) })}
           </Text>
           <Switch
             value={flip}

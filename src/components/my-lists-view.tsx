@@ -33,7 +33,7 @@ const browseEssentialsButtonStyle = [
 // saved lists. onBrowseEssentials switches to the other tab from the empty state.
 export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => void }) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, errorText, languageName } = useI18n();
   const { loadList } = usePairs();
   const startNewList = useStartNewList();
   const { mode } = useMode();
@@ -66,7 +66,7 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
       // Built-in (Essentials) lists live in the Essentials tab, not here.
       setLists(listsResult.lists.filter((l) => l.source !== "sample" && inMode(mode, l)));
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_loading_lists"));
+      setError(errorText(e, "error_loading_lists"));
     } finally {
       setIsLoading(false);
     }
@@ -107,7 +107,7 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
         isBusyRef.current = false;
       }, 600);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_loading_list"));
+      setError(errorText(e, "error_loading_list"));
       isBusyRef.current = false;
     }
   }
@@ -125,7 +125,7 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
             await apiRequest(`/lists/${list.id}`, { method: "DELETE" });
             load();
           } catch (e) {
-            setError(e instanceof Error ? e.message : "Something went wrong deleting that list.");
+            setError(errorText(e, "error_deleting_list"));
           } finally {
             isBusyRef.current = false;
           }
@@ -182,7 +182,7 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
               await load();
             } catch (e) {
               setError(
-                e instanceof Error ? e.message : t("error_deleting_lists_bulk")
+                errorText(e, "error_deleting_lists_bulk")
               );
               await load();
             } finally {
@@ -280,7 +280,7 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
                 >
                   <Text style={styles.rowTitle}>{list.name}</Text>
                   <Text style={shared.hint}>
-                    {list.source_language} → {list.target_language}
+                    {languageName(list.source_language)} → {languageName(list.target_language)}
                   </Text>
                   <Text style={shared.hint}>
                     {t("last_uploaded_template", { date: new Date(list.last_modified).toLocaleDateString() })}

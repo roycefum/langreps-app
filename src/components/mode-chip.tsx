@@ -10,7 +10,7 @@ import { useMode } from "@/lib/mode-context";
 // Spanish") and opens a sheet to change it or add another. A mode, not a
 // filter — every list and quiz screen follows whatever it says.
 export function ModeChip() {
-  const { t } = useI18n();
+  const { t, languageName } = useI18n();
   const { mode, modes, setMode } = useMode();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -31,7 +31,7 @@ export function ModeChip() {
     <>
       <Pressable style={styles.chip} onPress={() => setOpen(true)} hitSlop={6}>
         <Text style={styles.chipText}>
-          {mode.sourceLanguage} → {mode.targetLanguage} ▾
+          {languageName(mode.sourceLanguage)} → {languageName(mode.targetLanguage)} ▾
         </Text>
       </Pressable>
 
@@ -50,7 +50,7 @@ export function ModeChip() {
                   onPress={() => choose(m.sourceLanguage, m.targetLanguage)}
                 >
                   <Text style={[styles.optionText, active && styles.optionTextActive]}>
-                    {m.sourceLanguage} → {m.targetLanguage}
+                    {languageName(m.sourceLanguage)} → {languageName(m.targetLanguage)}
                   </Text>
                   {active && <Text style={styles.optionTextActive}>✓</Text>}
                 </Pressable>

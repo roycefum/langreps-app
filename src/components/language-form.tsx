@@ -18,7 +18,7 @@ type LanguageFormProps = {
 // native side starts as the phone's own language; the learning side as the
 // first other language.
 export function LanguageForm({ submitLabel, onSubmit, disabled }: LanguageFormProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, languageName } = useI18n();
   const deviceLanguage = LOCALE_NAMES[locale];
   const [source, setSource] = useState<string>(deviceLanguage);
   const [target, setTarget] = useState<string>(LANGUAGES.find((l) => l !== deviceLanguage) ?? LANGUAGES[0]);
@@ -29,11 +29,11 @@ export function LanguageForm({ submitLabel, onSubmit, disabled }: LanguageFormPr
       <View style={styles.row}>
         <View style={styles.field}>
           <Text style={shared.hint}>{t("i_speak_label")}</Text>
-          <Dropdown value={source} onChange={setSource} options={LANGUAGES} disabled={disabled} />
+          <Dropdown value={source} onChange={setSource} options={LANGUAGES} getLabel={languageName} disabled={disabled} />
         </View>
         <View style={styles.field}>
           <Text style={shared.hint}>{t("im_learning_label")}</Text>
-          <Dropdown value={target} onChange={setTarget} options={LANGUAGES} disabled={disabled} />
+          <Dropdown value={target} onChange={setTarget} options={LANGUAGES} getLabel={languageName} disabled={disabled} />
         </View>
       </View>
       {same && <Text style={shared.hint}>{t("choose_different_languages")}</Text>}

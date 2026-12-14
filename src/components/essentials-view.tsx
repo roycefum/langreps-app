@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { LanguageForm } from "@/components/language-form";
 
@@ -18,7 +18,6 @@ import { LIST_TYPES, type ListType } from "@/lib/types";
 // name, shown only as a fallback. The visible title and description come from
 // the translation tables: sample_category_<key> and essentials_desc_<key>
 // (each optionally overridden per target language with a _<language> suffix).
-type WordPair = { "source word": string; "target word": string };
 
 type EssentialsItem = {
   key: string;
@@ -40,7 +39,7 @@ const GROUPS = [
 // anyone else quizzes straight from the built-in list, unrecorded.
 export function EssentialsView() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, errorText } = useI18n();
   const { userId } = useAuth();
   const { mode, isLoaded, setMode } = useMode();
   const { clearPairs, setPairs, setSavedList, setSourceLanguage, setTargetLanguage, setListType, setListName } =
@@ -48,11 +47,6 @@ export function EssentialsView() {
   const [catalog, setCatalog] = useState<EssentialsItem[]>([]);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // "View words": which card is expanded, and the words already fetched for
-  // each (keyed by category and language pair, so switching mode refetches).
-  const [openKey, setOpenKey] = useState<string | null>(null);
-  const [previews, setPreviews] = useState<Record<string, WordPair[]>>({});
-  const [loadingPreview, setLoadingPreview] = useState<string | null>(null);
   // Guards a double-tap on Quiz from opening the quiz screen twice.
   const isOpeningRef = useRef(false);
 
@@ -66,34 +60,16 @@ export function EssentialsView() {
         if (!cancelled) setCatalog(result.categories);
       })
       .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : t("error_loading_lists"));
+        if (!cancelled) setError(errorText(e, "error_loading_lists"));
       });
     return () => {
       cancelled = true;
     };
   }, [targetLanguage]);
 
-  async function togglePreview(categoryKey: string) {
-    if (!mode) return;
-    if (openKey === categoryKey) {
-      setOpenKey(null);
-      return;
-    }
-    setOpenKey(categoryKey);
-    const cacheKey = `${categoryKey}|${mode.sourceLanguage}|${mode.targetLanguage}`;
-    if (previews[cacheKey]) return;
-    setLoadingPreview(categoryKey);
-    setError(null);
-    try {
-      const query = `source_language=${encodeURIComponent(mode.sourceLanguage)}&target_language=${encodeURIComponent(mode.targetLanguage)}`;
-      const result = await apiRequest<{ pairs: WordPair[] }>(`/essentials/${categoryKey}?${query}`);
-      setPreviews((prev) => ({ ...prev, [cacheKey]: result.pairs }));
-    } catch (e) {
-      setOpenKey(null);
-      setError(e instanceof Error ? e.message : t("error_loading_list"));
-    } finally {
-      setLoadingPreview(null);
-    }
+  // "View words" opens the list on its own screen, laid out like My Lists.
+  function openWords(item: EssentialsItem) {
+    router.push({ pathname: "/essentials-words", params: { category: item.key, title: titleOf(item) } });
   }
 
   // A category the app has no translation for yet (a newer or older server)
@@ -118,12 +94,6 @@ export function EssentialsView() {
       if (text !== candidate) return text;
     }
     return undefined;
-  }
-
-  function previewFor(categoryKey: string): WordPair[] | undefined {
-    return mode
-      ? previews[`${categoryKey}|${mode.sourceLanguage}|${mode.targetLanguage}`]
-      : undefined;
   }
 
   // One tap to a quiz, signed in or not. The words come straight from the
@@ -166,7 +136,7 @@ export function EssentialsView() {
         isOpeningRef.current = false;
       }, 600);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_loading_list"));
+      setError(errorText(e, "error_loading_list"));
       isOpeningRef.current = false;
     } finally {
       setBusyKey(null);
@@ -206,30 +176,13 @@ export function EssentialsView() {
                   {categoryText("essentials_desc", item.key) && (
                     <Text style={styles.cardDescription}>{categoryText("essentials_desc", item.key)}</Text>
                   )}
-                  {openKey === item.key && (
-                    <View style={styles.previewBox}>
-                      {loadingPreview === item.key && !previewFor(item.key) ? (
-                        <ActivityIndicator />
-                      ) : (
-                        previewFor(item.key)?.map((p, i) => (
-                          <Text key={i} style={styles.previewRow}>
-                            <Text style={styles.previewTarget}>{p["target word"]}</Text>
-                            {"  ·  "}
-                            {p["source word"]}
-                          </Text>
-                        ))
-                      )}
-                    </View>
-                  )}
                   <View style={styles.cardActions}>
                     <View style={styles.rightButtons}>
                       <PressButton
                         style={[shared.secondaryButton, styles.sizedButton]}
-                        onPress={() => togglePreview(item.key)}
+                        onPress={() => openWords(item)}
                       >
-                        <Text style={shared.secondaryButtonText}>
-                          {openKey === item.key ? t("essentials_hide_words") : t("essentials_view_words")}
-                        </Text>
+                        <Text style={shared.secondaryButtonText}>{t("essentials_view_words")}</Text>
                       </PressButton>
                       <PressButton
                         style={[
@@ -309,20 +262,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     color: colors.text,
-  },
-  previewBox: {
-    gap: 4,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 8,
-    backgroundColor: colors.secondaryBackground,
-  },
-  previewRow: {
-    fontSize: 14,
-    color: colors.text,
-  },
-  previewTarget: {
-    fontWeight: "700",
   },
   cardDescription: {
     fontSize: 14,

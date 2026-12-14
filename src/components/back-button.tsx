@@ -23,16 +23,20 @@ type BackButtonProps = {
   // point is guaranteeing it's finished by the time the user could
   // possibly reach My Lists, not just "usually" finished).
   disabled?: boolean;
+  // Runs just before navigating away (after any confirm), for a message such
+  // as "Quiz saved" that should appear as the screen closes.
+  onLeave?: () => void;
 };
 
 // A big, tappable arrow at the top of a screen — replaces the old small
 // "← Back to X" text link that used to sit at the bottom of the screen,
 // which was an awkward spot to reach for the app's main way back.
-export function BackButton({ href, confirmLeave, disabled }: BackButtonProps) {
+export function BackButton({ href, confirmLeave, disabled, onLeave }: BackButtonProps) {
   const router = useRouter();
   const { t } = useI18n();
 
   function navigate() {
+    onLeave?.();
     if (href === "back") {
       router.back();
     } else {

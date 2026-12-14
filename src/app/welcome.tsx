@@ -21,7 +21,7 @@ export default function Welcome() {
 
   return (
     <View style={[shared.screenCentered, styles.container]}>
-      <Text style={styles.title}>{t("app_name")}</Text>
+      <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1.4}>{t("app_name")}</Text>
       <Text style={styles.subtitle}>{t("home_subtitle")}</Text>
 
       <View style={styles.buttons}>
@@ -53,6 +53,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 44,
     fontWeight: "700",
+    // A bounded width is what lets adjustsFontSizeToFit shrink the text.
+    alignSelf: "stretch",
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 16,

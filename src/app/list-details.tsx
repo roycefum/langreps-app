@@ -10,7 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { usePairs } from "@/lib/pairs-context";
 
 export default function ListDetails() {
-  const { t } = useI18n();
+  const { t, languageName } = useI18n();
   const { pairs, addPair, savedListId, sourceLanguage, targetLanguage, hasUnsavedChanges } = usePairs();
   const [sourceWord, setSourceWord] = useState("");
   const [targetWord, setTargetWord] = useState("");
@@ -44,14 +44,14 @@ export default function ListDetails() {
           <TextInput
             ref={sourceInputRef}
             style={[shared.input, shared.wordInput]}
-            placeholder={t("source_word_placeholder_dynamic", { language: sourceLanguage })}
+            placeholder={t("source_word_placeholder_dynamic", { language: languageName(sourceLanguage, true) })}
             placeholderTextColor={colors.placeholder}
             value={sourceWord}
             onChangeText={setSourceWord}
           />
           <TextInput
             style={[shared.input, shared.wordInput]}
-            placeholder={t("target_word_placeholder_dynamic", { language: targetLanguage })}
+            placeholder={t("target_word_placeholder_dynamic", { language: languageName(targetLanguage, true) })}
             placeholderTextColor={colors.placeholder}
             value={targetWord}
             onChangeText={setTargetWord}

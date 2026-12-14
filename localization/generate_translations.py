@@ -1,5 +1,5 @@
 """
-Regenerates src/lib/translations/{en,es,fr}.ts from localization/ui_strings.csv.
+Regenerates src/lib/translations/{en,es,fr,pt}.ts from localization/ui_strings.csv.
 
 The CSV is the source of truth for every UI string; the .ts files are build
 output and must never be hand-edited. Run after ANY change to the CSV:
@@ -31,7 +31,7 @@ def main() -> None:
     with open(CSV_PATH, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
-    tables = {"en": {}, "es": {}, "fr": {}}
+    tables = {"en": {}, "es": {}, "fr": {}, "pt": {}}
     duplicates = []
     for row in rows:
         key = (row.get("Key") or "").strip()
@@ -43,6 +43,7 @@ def main() -> None:
         tables["en"][key] = english
         tables["es"][key] = row.get("Spanish") or english
         tables["fr"][key] = row.get("French") or english
+        tables["pt"][key] = row.get("Portuguese") or english
 
     if duplicates:
         print("WARNING duplicate keys:", duplicates)

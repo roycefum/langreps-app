@@ -17,7 +17,7 @@ import { useI18n } from "@/lib/i18n";
 // separate params. Plain "?" params are accepted too.
 export default function ResetPassword() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, errorText } = useI18n();
   const params = useLocalSearchParams<{
     access_token?: string;
     refresh_token?: string;
@@ -51,7 +51,7 @@ export default function ResetPassword() {
       });
       router.replace("/login");
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_generic"));
+      setError(errorText(e, "error_generic"));
     } finally {
       setIsSubmitting(false);
     }

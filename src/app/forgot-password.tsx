@@ -8,7 +8,7 @@ import { apiRequest } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export default function ForgotPassword() {
-  const { t } = useI18n();
+  const { t, errorText } = useI18n();
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
@@ -28,7 +28,7 @@ export default function ForgotPassword() {
       // response, so this screen can't be used to check who's registered.
       setSent(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_generic"));
+      setError(errorText(e, "error_generic"));
     } finally {
       setIsSubmitting(false);
     }

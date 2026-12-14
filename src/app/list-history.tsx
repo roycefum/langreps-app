@@ -15,7 +15,7 @@ const GRAPH_HEIGHT = 140;
 const GRAPH_PADDING = 12;
 
 export default function ListHistory() {
-  const { t } = useI18n();
+  const { t, errorText } = useI18n();
   const { listId, listName } = useLocalSearchParams<{ listId: string; listName?: string }>();
   const [history, setHistory] = useState<QuizHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,7 +42,7 @@ export default function ListHistory() {
       );
       setHistory(result.history);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("error_loading_history"));
+      setError(errorText(e, "error_loading_history"));
     } finally {
       setIsLoading(false);
     }

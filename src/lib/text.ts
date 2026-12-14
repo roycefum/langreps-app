@@ -19,6 +19,7 @@ export function normalizeApostrophes(text: string): string {
 const ARTICLES: Record<string, string[]> = {
   English: ["the", "an", "a"],
   Spanish: ["unos", "unas", "los", "las", "una", "un", "el", "la"],
+  Portuguese: ["uns", "umas", "os", "as", "um", "uma", "o", "a"],
   French: ["de la", "de l'", "les", "des", "une", "un", "le", "la", "du", "l'"],
 };
 

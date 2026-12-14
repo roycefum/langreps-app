@@ -31,7 +31,7 @@ type PairsReviewProps = {
 // so they all end with the same review/edit/save/generate step.
 export function PairsReview({ source, children }: PairsReviewProps) {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, errorText, languageName, listTypeName } = useI18n();
   const {
     pairs,
     setPairs,
@@ -195,7 +195,7 @@ export function PairsReview({ source, children }: PairsReviewProps) {
       setSaveMessage(t("saved_message"));
       return true;
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : t("error_saving"));
+      setSaveError(errorText(e, "error_saving"));
       return false;
     } finally {
       setIsSaving(false);
@@ -219,7 +219,7 @@ export function PairsReview({ source, children }: PairsReviewProps) {
       setSaveMessage(t("saved_message"));
       return true;
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : t("error_saving"));
+      setSaveError(errorText(e, "error_saving"));
       return false;
     } finally {
       setIsSaving(false);
@@ -260,7 +260,7 @@ export function PairsReview({ source, children }: PairsReviewProps) {
       setSavedList(savedListId, newName);
       setIsRenaming(false);
     } catch (e) {
-      setRenameError(e instanceof Error ? e.message : t("error_renaming"));
+      setRenameError(errorText(e, "error_renaming"));
     } finally {
       setIsSavingRename(false);
     }
@@ -337,6 +337,7 @@ export function PairsReview({ source, children }: PairsReviewProps) {
               value={listType}
               onChange={(value) => setListType(value as typeof listType)}
               options={LIST_TYPES}
+              getLabel={listTypeName}
               disabled={!!savedListId}
             />
           </View>
@@ -490,7 +491,7 @@ export function PairsReview({ source, children }: PairsReviewProps) {
                   <View style={styles.editBlock}>
                     <TextInput
                       style={[shared.input, shared.wordInput, styles.editInput]}
-                      placeholder={t("source_word_placeholder_dynamic", { language: learnLanguage })}
+                      placeholder={t("source_word_placeholder_dynamic", { language: languageName(learnLanguage, true) })}
                       placeholderTextColor={colors.placeholder}
                       value={editLearn}
                       onChangeText={setEditLearn}
@@ -498,7 +499,7 @@ export function PairsReview({ source, children }: PairsReviewProps) {
                     />
                     <TextInput
                       style={[shared.input, shared.wordInput, styles.editInput]}
-                      placeholder={t("target_word_placeholder_dynamic", { language: knownLanguage })}
+                      placeholder={t("target_word_placeholder_dynamic", { language: languageName(knownLanguage, true) })}
                       placeholderTextColor={colors.placeholder}
                       value={editKnown}
                       onChangeText={setEditKnown}

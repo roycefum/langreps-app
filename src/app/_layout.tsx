@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,6 +11,7 @@ import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { LocaleProvider } from "@/lib/i18n";
 import { ModeProvider } from "@/lib/mode-context";
 import { PairsProvider } from "@/lib/pairs-context";
+import { ToastProvider } from "@/lib/toast";
 import { QuizProvider } from "@/lib/quiz-context";
 
 const queryClient = new QueryClient();
@@ -46,15 +48,19 @@ export default function RootLayout() {
           <PairsProvider>
             <QuizProvider>
               <SafeAreaProvider>
+                <ToastProvider>
                 {/* Every screen already has its own title text and back
                     navigation (a "← Back to Home" link or button) — the native
                     stack header just duplicated that with raw route filenames
                     ("index", "generate-quiz", etc.) showing to real users.
                     Hiding it also removed the safe-area padding it used to
-                    provide, so that's applied here instead (top edge only —
-                    bottom is handled per-screen where needed, e.g. a
-                    ScrollView's contentContainerStyle padding). */}
-                <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
+                    provide, so that's applied here instead (top edge only on
+                    iOS — bottom is handled per-screen where needed, e.g. a
+                    ScrollView's contentContainerStyle padding). On Android the
+                    bottom edge is applied too, so content sits above the
+                    system navigation bar, which draws over the app edge to
+                    edge. */}
+                <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={Platform.OS === "android" ? ["top", "bottom"] : ["top"]}>
                   <AppGate>
                     <Stack screenOptions={{ headerShown: false }}>
                       {/* Finishing a quiz fades in rather than sliding like
@@ -67,6 +73,7 @@ export default function RootLayout() {
                     </Stack>
                   </AppGate>
                 </SafeAreaView>
+                </ToastProvider>
               </SafeAreaProvider>
             </QuizProvider>
           </PairsProvider>

@@ -29,7 +29,7 @@ const loginButtonStyle = StyleSheet.flatten([
 ]);
 
 export default function Settings() {
-  const { t } = useI18n();
+  const { t, errorText, languageName } = useI18n();
   const router = useRouter();
   const { userId, email, deleteAccount } = useAuth();
   const { setMode, refresh: refreshMode } = useMode();
@@ -58,7 +58,7 @@ export default function Settings() {
   function confirmRemoveLanguage(pair: LanguagePairSettings) {
     Alert.alert(
       t("remove_language_confirm_title"),
-      t("remove_language_confirm_message", { source: pair.sourceLanguage, target: pair.targetLanguage }),
+      t("remove_language_confirm_message", { source: languageName(pair.sourceLanguage), target: languageName(pair.targetLanguage) }),
       [
         { text: t("cancel"), style: "cancel" },
         {
@@ -111,7 +111,7 @@ export default function Settings() {
               await deleteAccount();
               router.replace("/");
             } catch (e) {
-              setDeleteError(e instanceof Error ? e.message : t("error_generic"));
+              setDeleteError(errorText(e, "error_generic"));
             }
           },
         },
@@ -162,7 +162,7 @@ export default function Settings() {
           <View key={`${pair.sourceLanguage}-${pair.targetLanguage}`} style={styles.languageCard}>
             <View style={styles.languageCardHeader}>
               <Text style={styles.languagePairLabel}>
-                {pair.sourceLanguage} → {pair.targetLanguage}
+                {languageName(pair.sourceLanguage)} → {languageName(pair.targetLanguage)}
               </Text>
               <Pressable onPress={() => confirmRemoveLanguage(pair)} hitSlop={8}>
                 <Text style={styles.removeIcon}>✕</Text>

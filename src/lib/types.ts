@@ -21,9 +21,9 @@ export type Question = {
 // Curated list for the language picker dropdowns — the backend accepts
 // any string (it's just interpolated into the Gemini prompt), so this is
 // purely a UI convenience, not a hard constraint. Scoped to the near-term
-// plan (English/Spanish/French) rather than a large speculative list —
+// plan (English/Spanish/French/Portuguese) rather than a large speculative list —
 // easy to extend later.
-export const LANGUAGES = ["English", "Spanish", "French"] as const;
+export const LANGUAGES = ["English", "Spanish", "French", "Portuguese"] as const;
 
 export const DEFAULT_SOURCE_LANGUAGE = "English";
 export const DEFAULT_TARGET_LANGUAGE = "Spanish";
@@ -51,31 +51,42 @@ export const DEFAULT_LIST_TYPE: ListType = "Vocab";
 // fetched, same pattern as CEFR_LEVELS above. Only shown on Generate Quiz
 // for a "verb" list, and only for languages with an entry here (English,
 // Spanish, French for now).
-export const TENSES_BY_LANGUAGE: Record<string, { value: string; label: string }[]> = {
+export const TENSES_BY_LANGUAGE: Record<string, { value: string; native: string | null }[]> = {
   Spanish: [
-    { value: "present", label: "Present (presente)" },
-    { value: "preterite", label: "Preterite (pretérito)" },
-    { value: "imperfect", label: "Imperfect (imperfecto)" },
-    { value: "future", label: "Future (futuro)" },
-    { value: "conditional", label: "Conditional (condicional)" },
-    { value: "present_subjunctive", label: "Present Subjunctive (presente de subjuntivo)" },
-    { value: "present_perfect", label: "Present Perfect (pretérito perfecto)" },
+    { value: "present", native: "presente" },
+    { value: "preterite", native: "pretérito" },
+    { value: "imperfect", native: "imperfecto" },
+    { value: "future", native: "futuro" },
+    { value: "conditional", native: "condicional" },
+    { value: "present_subjunctive", native: "presente de subjuntivo" },
+    { value: "present_perfect", native: "pretérito perfecto" },
+  ],
+  Portuguese: [
+    { value: "present", native: "presente" },
+    { value: "preterite", native: "pretérito perfeito" },
+    { value: "imperfect", native: "pretérito imperfeito" },
+    { value: "pluperfect", native: "pretérito mais-que-perfeito" },
+    { value: "future", native: "futuro" },
+    { value: "conditional", native: "condicional" },
+    { value: "present_subjunctive", native: "presente do conjuntivo" },
+    { value: "future_subjunctive", native: "futuro do conjuntivo" },
+    { value: "personal_infinitive", native: "infinitivo pessoal" },
   ],
   English: [
-    { value: "present_simple", label: "Present Simple" },
-    { value: "past_simple", label: "Past Simple" },
-    { value: "future_simple", label: "Future Simple" },
-    { value: "present_continuous", label: "Present Continuous" },
-    { value: "past_continuous", label: "Past Continuous" },
-    { value: "present_perfect", label: "Present Perfect" },
+    { value: "present_simple", native: null },
+    { value: "past_simple", native: null },
+    { value: "future_simple", native: null },
+    { value: "present_continuous", native: null },
+    { value: "past_continuous", native: null },
+    { value: "present_perfect", native: null },
   ],
   French: [
-    { value: "present", label: "Present (présent)" },
-    { value: "passe_compose", label: "Present Perfect (passé composé)" },
-    { value: "imperfect", label: "Imperfect (imparfait)" },
-    { value: "future", label: "Future (futur simple)" },
-    { value: "conditional", label: "Conditional (conditionnel)" },
-    { value: "present_subjunctive", label: "Present Subjunctive (subjonctif présent)" },
-    { value: "pluperfect", label: "Pluperfect (plus-que-parfait)" },
+    { value: "present", native: "présent" },
+    { value: "passe_compose", native: "passé composé" },
+    { value: "imperfect", native: "imparfait" },
+    { value: "future", native: "futur simple" },
+    { value: "conditional", native: "conditionnel" },
+    { value: "present_subjunctive", native: "subjonctif présent" },
+    { value: "pluperfect", native: "plus-que-parfait" },
   ],
 };

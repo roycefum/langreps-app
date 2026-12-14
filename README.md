@@ -18,7 +18,7 @@ A mobile app for serious language learners: AI-written quizzes on curated lists,
 - **Feedback on your mistakes.** After a quiz, the app looks at what you actually got wrong, works out what the errors have in common, and says so with real "typed → correct" examples. **Target My Mistakes** then generates a follow-up quiz built around that pattern.
 - **Careful grading.** Answers are graded on the device. Accents are ignored unless the language pair requires them, and an answer accepted only because of an ignored accent is never counted against you.
 - **Pronunciation.** Tap the speaker to hear a word read aloud.
-- **English, Spanish and French**, in any direction. The interface follows the device language.
+- **English, Spanish, French and Portuguese** (European), in any direction. The interface follows the device language.
 
 ## Design decisions
 

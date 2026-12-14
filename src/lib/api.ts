@@ -19,6 +19,10 @@ export function setAuthToken(token: string | null) {
   authToken = token;
 }
 
+export function hasAuthToken() {
+  return authToken !== null;
+}
+
 // AuthProvider registers this once, so a 401 from any request (session
 // expired/invalid) clears auth state everywhere, not just for the request
 // that triggered it.

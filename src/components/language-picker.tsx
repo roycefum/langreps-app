@@ -8,21 +8,20 @@ import { LANGUAGES } from "@/lib/types";
 
 // Editable version — shown on each builder screen (add/paste/file/photo),
 // where the language pair for the list being built is chosen. Language
-// names themselves are never translated (always native form, per the
-// language_names decision) — only the From/To labels are.
+// names are shown in the UI language.
 export function LanguagePicker() {
-  const { t } = useI18n();
+  const { t, languageName } = useI18n();
   const { sourceLanguage, targetLanguage, setSourceLanguage, setTargetLanguage } = usePairs();
 
   return (
     <View style={styles.container}>
       <View style={styles.field}>
         <Text style={shared.hint}>{t("from_label")}</Text>
-        <Dropdown value={sourceLanguage} onChange={setSourceLanguage} options={LANGUAGES} />
+        <Dropdown value={sourceLanguage} onChange={setSourceLanguage} options={LANGUAGES} getLabel={languageName} />
       </View>
       <View style={styles.field}>
         <Text style={shared.hint}>{t("to_label")}</Text>
-        <Dropdown value={targetLanguage} onChange={setTargetLanguage} options={LANGUAGES} />
+        <Dropdown value={targetLanguage} onChange={setTargetLanguage} options={LANGUAGES} getLabel={languageName} />
       </View>
     </View>
   );
@@ -34,10 +33,11 @@ export function LanguagePicker() {
 // here since it's not a list property — Generate Quiz has its own editable
 // CefrLevelPicker instead.
 export function LanguageSummary() {
+  const { languageName } = useI18n();
   const { sourceLanguage, targetLanguage } = usePairs();
   return (
     <Text style={styles.summary}>
-      {sourceLanguage} → {targetLanguage}
+      {languageName(sourceLanguage)} → {languageName(targetLanguage)}
     </Text>
   );
 }
