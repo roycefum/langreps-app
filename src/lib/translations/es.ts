@@ -318,4 +318,5 @@ export const es = {
   "sample_category_indefinite_articles": "Artículos indefinidos",
   "essentials_desc_indefinite_articles": "Las palabras para uno cualquiera de algo: un, una, unos.",
   "edit_word_label": "Editar palabra",
+  "use_suggestion_label": "Usar la traducción sugerida: {word}",
 };

@@ -317,3 +317,4 @@
 351,my-lists.tsx,sample_category_indefinite_articles,Indefinite Articles,Artículos indefinidos,Articles indéfinis,Grammar sample-list category label
 352,essentials.tsx,essentials_desc_indefinite_articles,"The words for any one of something: a, an, some.","Las palabras para uno cualquiera de algo: un, una, unos.","Les mots pour un élément quelconque : un, une, des.",Card description (language-neutral: the learner's target language varies)
 353,pairs-review.tsx,edit_word_label,Edit word,Editar palabra,Modifier le mot,Accessibility label of the ✎ button on a word card in the list builder
+354,list-details.tsx,use_suggestion_label,Use suggested translation: {word},Usar la traducción sugerida: {word},Utiliser la traduction suggérée : {word},Accessibility label of the suggestion chip under a word box; {word} is the suggestion
