@@ -36,9 +36,11 @@ export default function Quiz() {
     phase,
     lastAnswer,
     wasCorrect,
+    wasRevealed,
     isComplete,
     submitAnswer,
-    skipQuestion,
+    revealAnswer,
+    deferQuestion,
     nextQuestion,
     targetLanguage,
     sessionId,
@@ -68,12 +70,21 @@ export default function Quiz() {
 
   const currentQuestion = questions[currentIndex];
   const total = questions.length;
-  const currentTenseLabel = currentQuestion.tense
-    ? tenseLabel(targetLanguage, currentQuestion.tense)
-    : null;
+  // "Choose the tense" questions keep the label hidden until the answer is in
+  // (it then tells the learner which tense the sentence needed).
+  const currentTenseLabel =
+    currentQuestion.tense && !(currentQuestion.tense_hidden && phase === "question")
+      ? tenseLabel(targetLanguage, currentQuestion.tense)
+      : null;
 
   function handleSubmit() {
     submitAnswer(answer);
+  }
+
+  function handleDefer() {
+    setAnswer("");
+    setShowWordList(false);
+    deferQuestion();
   }
 
   async function handleNext() {
@@ -102,7 +113,7 @@ export default function Quiz() {
       </Text>
 
       {/* Keyed by question so each new question slides in fresh. */}
-      <Animated.View key={currentIndex} style={styles.body} entering={FadeInRight.duration(260)}>
+      <Animated.View key={`${currentIndex}-${currentQuestion.question_text}`} style={styles.body} entering={FadeInRight.duration(260)}>
         {/* Verb quizzes are a single tense the learner is told up front —
             the sentence itself carries no time clue for it. Null for
             vocab/flip questions, so nothing renders there. */}
@@ -128,11 +139,24 @@ export default function Quiz() {
               onSubmitEditing={handleSubmit}
             />
             <PressButton style={shared.primaryButton} onPress={handleSubmit}>
-              <Text style={shared.primaryButtonText}>{t("submit")}</Text>
+              <Text style={[shared.primaryButtonText, styles.submitText]}>{t("submit")}</Text>
             </PressButton>
-            <Pressable style={shared.backLink} onPress={skipQuestion}>
-              <Text style={styles.skipButtonText}>{t("skip_question")}</Text>
-            </Pressable>
+            {/* Skip: unscored, comes back at the end. Nothing to come back to
+                when this is the last one left. */}
+            {currentIndex + 1 < total && (
+              <PressButton style={[shared.secondaryButton, styles.actionButton]} onPress={handleDefer}>
+                <Text style={shared.secondaryButtonText}>{t("defer_question")}</Text>
+                <Text style={styles.actionNote}>{t("defer_question_note")}</Text>
+              </PressButton>
+            )}
+            {/* I don't know: reveals the answer and counts as wrong — the red
+                ✕ says so up front. */}
+            <PressButton style={[shared.secondaryButton, styles.actionButton]} onPress={revealAnswer}>
+              <View style={styles.dontKnowRow}>
+                <Text style={styles.dontKnowIcon}>✕</Text>
+                <Text style={shared.secondaryButtonText}>{t("skip_question")}</Text>
+              </View>
+            </PressButton>
             <Pressable style={shared.backLink} onPress={() => {
                 // Drop the keyboard so the list isn't hidden behind it.
                 // Keyboard.dismiss() alone hides the keyboard view but
@@ -157,9 +181,11 @@ export default function Quiz() {
         ) : (
           <Animated.View style={styles.feedbackBlock} entering={FadeIn.duration(200)}>
             <AnswerFeedback correct={wasCorrect}>
-              <Text style={[styles.yourAnswer, styles.centerText]}>
-                {t("your_answer_was", { answer: lastAnswer })}
-              </Text>
+              {!wasRevealed && (
+                <Text style={[styles.yourAnswer, styles.centerText]}>
+                  {t("your_answer_was", { answer: lastAnswer })}
+                </Text>
+              )}
               {wasCorrect ? (
                 <>
                   <Text style={[styles.correct, styles.centerText]}>✓ {t("correct_feedback")}</Text>
@@ -182,7 +208,9 @@ export default function Quiz() {
                 </>
               ) : (
                 <Text style={[styles.incorrect, styles.centerText]}>
-                  {t("incorrect_feedback", { answer: currentQuestion.correct_answer })}
+                  {t(wasRevealed ? "answer_revealed" : "incorrect_feedback", {
+                    answer: currentQuestion.correct_answer,
+                  })}
                 </Text>
               )}
             </AnswerFeedback>
@@ -239,6 +267,28 @@ const styles = StyleSheet.create({
   },
   skipButtonText: {
     opacity: 0.6,
+  },
+  submitText: {
+    fontSize: 22,
+  },
+  actionButton: {
+    minHeight: 52,
+    paddingVertical: 10,
+  },
+  actionNote: {
+    fontSize: 13,
+    opacity: 0.6,
+    textAlign: "center",
+  },
+  dontKnowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  dontKnowIcon: {
+    color: colors.error,
+    fontSize: 20,
+    fontWeight: "900",
   },
   // Bigger and bolder than the rest of the feedback block — this is
   // exactly where a dropped or wrong accent needs to actually be visible,

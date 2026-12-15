@@ -132,11 +132,38 @@ export default function MyQuizzes() {
     // Carry over how many were already right, or the final score would only
     // count the questions answered after resuming.
     let alreadyCorrect = 0;
+    // Quizzes can reorder questions ("come back to this later"), and only
+    // the original order is saved — so current_index alone can't say which
+    // were answered. The recorded attempts can: answered questions go first
+    // (startIndex = how many), the rest keep their original order after.
+    let questions = session.questions;
+    let startIndex = session.current_index;
     try {
-      const result = await apiRequest<{ attempts: { was_correct: boolean }[] }>(
-        `/quiz-sessions/${session.id}/attempts`
-      );
+      const result = await apiRequest<{
+        attempts: { was_correct: boolean; vocab_pair_id: string | null; question_text: string }[];
+      }>(`/quiz-sessions/${session.id}/attempts`);
       alreadyCorrect = result.attempts.filter((a) => a.was_correct).length;
+      const keyOf = (q: { vocab_pair_id: string | null; question_text: string }) =>
+        `${q.vocab_pair_id ?? ""}|${q.question_text}`;
+      // Counted, not a Set, so a question that appears twice isn't treated
+      // as answered twice off one attempt.
+      const answeredCounts = new Map<string, number>();
+      for (const a of result.attempts) {
+        answeredCounts.set(keyOf(a), (answeredCounts.get(keyOf(a)) ?? 0) + 1);
+      }
+      const answered: typeof questions = [];
+      const remaining: typeof questions = [];
+      for (const q of session.questions) {
+        const left = answeredCounts.get(keyOf(q)) ?? 0;
+        if (left > 0) {
+          answeredCounts.set(keyOf(q), left - 1);
+          answered.push(q);
+        } else {
+          remaining.push(q);
+        }
+      }
+      questions = [...answered, ...remaining];
+      startIndex = answered.length;
     } catch {
       // fall back to counting from zero rather than blocking the resume
     }
@@ -147,12 +174,12 @@ export default function MyQuizzes() {
       list?.target_language ?? "English"
     );
     startQuiz({
-      questions: session.questions,
+      questions,
       sessionId: session.id,
       sourceLanguage: direction.sourceLanguage,
       targetLanguage: direction.targetLanguage,
       listType: list?.list_type ?? "vocab",
-      startIndex: session.current_index,
+      startIndex,
       startCorrect: alreadyCorrect,
     });
     router.push("/quiz");

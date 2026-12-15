@@ -61,7 +61,7 @@
 82,settings.tsx,adaptive_quizzes_toggle,"Adaptive quizzes — feedback on patterns you struggle with, and an option to target them","Cuestionarios adaptativos — comentarios sobre los patrones con los que tienes dificultades, y la opción de enfocarte en ellos","Quiz adaptatifs — retour sur les schémas qui te posent des difficultés, avec la possibilité de les cibler",Testes adaptativos — feedback sobre os padrões em que tens dificuldade e a opção de os trabalhar,
 83,quiz.tsx,your_answer_placeholder,Your answer,Tu respuesta,Ta réponse,A tua resposta,
 84,quiz.tsx,submit,Submit,Enviar,Valider,Enviar,
-85,quiz.tsx,skip_question,Skip this question,Saltar esta pregunta,Passer cette question,Saltar esta pergunta,
+85,quiz.tsx,skip_question,I don't know,No lo sé,Je ne sais pas,Não sei,Counts as wrong; reveals the answer. Shown with a red ✕ on the button
 86,quiz.tsx,hide_word_list,Hide word list,Ocultar lista de palabras,Masquer la liste de mots,Ocultar lista de palavras,
 87,quiz.tsx,stuck_see_word_list,Stuck? See the word list,¿Atascado? Consulta la lista de palabras,Bloqué ? Consulte la liste de mots,Bloqueado? Vê a lista de palavras,
 88,quiz.tsx,your_answer_was,Your answer: {answer},Tu respuesta: {answer},Ta réponse : {answer},A tua resposta: {answer},Template
@@ -372,3 +372,10 @@
 406,review.tsx,review_done,You've been through all {count} words.,Has repasado las {count} palabras.,Tu as parcouru les {count} mots.,Passaste por todas as {count} palavras.,Keep {count} placeholder
 407,review.tsx,review_quiz_this_list,Quiz this list,Hacer cuestionario de esta lista,Faire un quiz sur cette liste,Fazer um teste desta lista,Main button on the end screen
 408,review.tsx,review_again,Review again,Repasar otra vez,Réviser encore,Rever outra vez,
+409,quiz.tsx,defer_question,Skip for now,Saltar por ahora,Passer pour l'instant,Saltar por agora,Moves the question to the end of the quiz; not scored until answered
+410,quiz.tsx,defer_question_note,You'll see it again at the end,Volverá a aparecer al final,Elle reviendra à la fin,Voltará a aparecer no fim,Subline under the Skip for now button
+411,quiz.tsx,answer_revealed,The answer is: {answer},La respuesta es: {answer},La réponse est : {answer},A resposta é: {answer},Template; feedback after I don't know (counts as wrong)
+412,i18n.tsx,tense_past_subjunctive,Past Subjunctive,Subjuntivo pasado,Subjonctif passé,Conjuntivo passado,"Tense name (Spanish imperfect subjunctive, French subjonctif passé, Portuguese imperfeito do conjuntivo)"
+413,generate-quiz.tsx,tenses_label,Tenses,Tiempos verbales,Temps,Tempos verbais,Heading above the tense chips (several can be chosen)
+414,generate-quiz.tsx,verb_choose_label,Hide the tense (I choose it),Ocultar el tiempo verbal (lo elijo yo),Masquer le temps (je le choisis),Esconder o tempo verbal (escolho eu),"Switch on Generate Quiz, shown only for a verb list whose chosen tenses include a subjunctive and another tense"
+415,generate-quiz.tsx,verb_choose_hint,The questions won't name the tense — the sentence tells you whether it needs the subjunctive or not.,Las preguntas no dirán el tiempo: la frase indica si hace falta subjuntivo o no.,Les questions n'indiqueront pas le temps : la phrase dit s'il faut le subjonctif ou non.,As perguntas não dizem o tempo: a frase indica se é preciso o conjuntivo ou não.,Hint under the switch above; shown only when the chosen tenses include a subjunctive and another tense

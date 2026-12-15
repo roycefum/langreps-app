@@ -34,6 +34,7 @@ type QuizState = {
   phase: QuizPhase;
   lastAnswer: string;
   wasCorrect: boolean;
+  wasRevealed: boolean;
   correctCount: number;
   isComplete: boolean;
   // Exposed so Quiz Complete can link to a full results view fetched from
@@ -44,7 +45,8 @@ type QuizState = {
   targetLanguage: string;
   startQuiz: (options: StartQuizOptions) => void;
   submitAnswer: (answer: string) => void;
-  skipQuestion: () => void;
+  revealAnswer: () => void;
+  deferQuestion: () => void;
   nextQuestion: () => Promise<void>;
   resetQuiz: () => void;
 };
@@ -61,6 +63,8 @@ export function QuizProvider({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<QuizPhase>("question");
   const [lastAnswer, setLastAnswer] = useState("");
   const [wasCorrect, setWasCorrect] = useState(false);
+  // True when the answer was revealed via "I don't know" rather than typed.
+  const [wasRevealed, setWasRevealed] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [requireAccents, setRequireAccentsState] = useState(false);
@@ -153,6 +157,7 @@ export function QuizProvider({ children }: { children: ReactNode }) {
       };
       const correct = normalize(answer) === normalize(current.correct_answer);
       setLastAnswer(answer);
+      setWasRevealed(false);
       setWasCorrect(correct);
       if (correct) setCorrectCount((prev) => prev + 1);
       setPhase("feedback");
@@ -169,14 +174,29 @@ export function QuizProvider({ children }: { children: ReactNode }) {
     [questions, currentIndex, recordAttempt, persistProgress, requireAccents, quizListType, quizSourceLanguage, quizTargetLanguage]
   );
 
-  const skipQuestion = useCallback(() => {
+  // "I don't know": reveals the answer and counts as wrong (recorded as an
+  // attempt). Distinct from deferQuestion, which is unscored.
+  const revealAnswer = useCallback(() => {
     const current = questions[currentIndex];
     setLastAnswer("(skipped)");
+    setWasRevealed(true);
     setWasCorrect(false);
     setPhase("feedback");
     recordAttempt(current, false, "(skipped)");
     persistProgress(currentIndex + 1);
   }, [questions, currentIndex, recordAttempt, persistProgress]);
+
+  // "Come back to this later": moves the current question to the end of the
+  // quiz, unscored and with no attempt recorded. currentIndex stays put, so
+  // it keeps meaning "questions answered so far" — the counter, progress bar,
+  // saved progress and completion check all stay correct without changes.
+  // Can be repeated; a quiz only finishes once every question is answered.
+  const deferQuestion = useCallback(() => {
+    setQuestions((prev) => {
+      if (currentIndex >= prev.length - 1) return prev;
+      return [...prev.slice(0, currentIndex), ...prev.slice(currentIndex + 1), prev[currentIndex]];
+    });
+  }, [currentIndex]);
 
   const nextQuestion = useCallback(async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {
@@ -201,13 +221,15 @@ export function QuizProvider({ children }: { children: ReactNode }) {
       phase,
       lastAnswer,
       wasCorrect,
+      wasRevealed,
       correctCount,
       isComplete,
       sessionId,
       targetLanguage: quizTargetLanguage,
       startQuiz,
       submitAnswer,
-      skipQuestion,
+      revealAnswer,
+      deferQuestion,
       nextQuestion,
       resetQuiz,
     }),
@@ -217,13 +239,15 @@ export function QuizProvider({ children }: { children: ReactNode }) {
       phase,
       lastAnswer,
       wasCorrect,
+      wasRevealed,
       correctCount,
       isComplete,
       sessionId,
       quizTargetLanguage,
       startQuiz,
       submitAnswer,
-      skipQuestion,
+      revealAnswer,
+      deferQuestion,
       nextQuestion,
       resetQuiz,
     ]

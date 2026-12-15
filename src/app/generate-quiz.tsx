@@ -18,7 +18,6 @@ import { BackButton } from "@/components/back-button";
 import { CefrLevelPicker } from "@/components/cefr-level-picker";
 import { InsightCard, InsightSkeleton } from "@/components/insight-card";
 import { LanguageSummary } from "@/components/language-picker";
-import { Dropdown } from "@/components/dropdown";
 import { ProgressBar } from "@/components/progress-bar";
 import { GenerateTitle } from "@/components/generate-title";
 import { PressButton } from "@/components/press-button";
@@ -69,12 +68,17 @@ export default function GenerateQuiz() {
   const [cefrLevel, setCefrLevel] = useState<CefrLevel>(DEFAULT_CEFR_LEVEL);
   // Only meaningful for a "Verb" list — defaults to just that language's
   // present tense (the first entry in TENSES_BY_LANGUAGE), since present
-  // tense is the most useful starting point for most learners. One tense
-  // per quiz: the learner is told which one it is, so the questions don't
-  // need to give it away with a time word or other clue.
-  const [verbTense, setVerbTense] = useState<string>(
-    () => TENSES_BY_LANGUAGE[targetLanguage]?.[0]?.value ?? ""
-  );
+  // tense is the most useful starting point for most learners. One or more
+  // tenses: with several, each question is assigned one of them and the
+  // quiz screen names it above the sentence (or, in "choose" mode below,
+  // keeps it hidden until the answer is in).
+  const [verbTenses, setVerbTenses] = useState<string[]>(() => {
+    const first = TENSES_BY_LANGUAGE[targetLanguage]?.[0]?.value;
+    return first ? [first] : [];
+  });
+  // "Choose the tense": the tense is not shown, so the sentence has to signal
+  // which of the selected tenses it needs. Needs two or more to choose between.
+  const [chooseTense, setChooseTense] = useState(false);
   // Vocab-only reversed-direction mode — shows the target word and asks for
   // its source-language translation. Not offered for verb lists.
   const [flip, setFlip] = useState(false);
@@ -87,7 +91,24 @@ export default function GenerateQuiz() {
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
   const tenseOptions = TENSES_BY_LANGUAGE[targetLanguage] ?? [];
-  const tenseValues = tenseOptions.map((tense) => tense.value);
+  const quizTenses = listType === "Verb" ? verbTenses : [];
+  // "Choose the tense" is offered only for a contrast of moods — a subjunctive
+  // tense plus at least one other — because that is where the sentence really
+  // does decide the answer; two indicative tenses often both fit.
+  const canChooseTense =
+    quizTenses.some((v) => v.endsWith("_subjunctive")) && quizTenses.some((v) => !v.endsWith("_subjunctive"));
+  const verbMode = canChooseTense && chooseTense ? "choose" : "conjugate";
+
+  // Toggles one tense in the selection, keeping the list in the language's own
+  // order and never letting it go empty (a verb quiz needs at least one).
+  function toggleTense(value: string) {
+    Haptics.selectionAsync().catch(() => {});
+    setVerbTenses((current) => {
+      const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
+      if (next.length === 0) return current;
+      return tenseOptions.map((tense) => tense.value).filter((v) => next.includes(v));
+    });
+  }
 
   useEffect(() => {
     getLanguagePairSettings(sourceLanguage, targetLanguage).then((settings) =>
@@ -215,7 +236,8 @@ export default function GenerateQuiz() {
               target_language: targetLanguage,
               batch_size: c.length,
               level: cefrLevel,
-              verb_tenses: listType === "Verb" && verbTense ? [verbTense] : [],
+              verb_tenses: quizTenses,
+              verb_mode: verbMode,
               flip: listType === "Vocab" && flip,
               // Distinguishes "verb-shaped pair, tested as an ordinary word"
               // (a Vocab list) from "verb-shaped pair, conjugate it" (a Verb
@@ -244,7 +266,7 @@ export default function GenerateQuiz() {
           body: {
             list_id: savedListId,
             questions: allQuestions,
-            verb_tenses: listType === "Verb" && verbTense ? [verbTense] : [],
+            verb_tenses: quizTenses,
           },
         });
         sessionId = session.session_id;
@@ -321,14 +343,42 @@ export default function GenerateQuiz() {
               keyboardType="number-pad"
             />
           </View>
-          {listType === "Verb" && tenseOptions.length > 0 && (
-            <View style={styles.tenseField}>
-              <Text style={shared.fieldLabel}>{t("tense_label")}</Text>
-              <Dropdown
-                value={verbTense}
-                onChange={setVerbTense}
-                options={tenseValues}
-                getLabel={(value) => tenseLabel(targetLanguage, value)}
+        </Animated.View>
+      )}
+
+      {pairs.length >= 3 && listType === "Verb" && tenseOptions.length > 0 && (
+        <Animated.View style={styles.tenseField} layout={LinearTransition}>
+          <Text style={shared.fieldLabel}>{t("tenses_label")}</Text>
+          <View style={styles.tenseChips}>
+            {tenseOptions.map((tense) => {
+              const selected = verbTenses.includes(tense.value);
+              return (
+                <Pressable
+                  key={tense.value}
+                  onPress={() => toggleTense(tense.value)}
+                  style={[styles.tenseChip, selected && styles.tenseChipSelected]}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: selected }}
+                >
+                  <Text style={[styles.tenseChipText, selected && styles.tenseChipTextSelected]}>
+                    {tenseLabel(targetLanguage, tense.value)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {canChooseTense && (
+            <View style={styles.chooseRow}>
+              <View style={styles.chooseText}>
+                <Text style={shared.fieldLabel}>{t("verb_choose_label")}</Text>
+                <Text style={shared.hint}>{t("verb_choose_hint")}</Text>
+              </View>
+              <Switch
+                value={chooseTense}
+                onValueChange={(v) => {
+                  Haptics.selectionAsync().catch(() => {});
+                  setChooseTense(v);
+                }}
               />
             </View>
           )}
@@ -429,8 +479,38 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tenseField: {
+    gap: 8,
+  },
+  tenseChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  tenseChip: {
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  tenseChipSelected: {
+    backgroundColor: colors.accent,
+  },
+  tenseChipText: {
+    fontSize: 16,
+    color: colors.accent,
+  },
+  tenseChipTextSelected: {
+    color: "#fff",
+  },
+  chooseRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  chooseText: {
     flex: 1,
-    gap: 4,
+    gap: 2,
   },
   countRow: {
     flexDirection: "row",

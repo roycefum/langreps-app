@@ -12,6 +12,10 @@ export type Question = {
   // anything generated before this existed. Powers the "not sure which
   // tense?" reveal on the quiz screen.
   tense: string | null;
+  // "Choose the tense" verb quizzes: true when the learner isn't told the
+  // tense up front, so the label stays hidden until the answer is in. Absent
+  // or false for every other question and older saved quizzes.
+  tense_hidden?: boolean;
   // Grammar lists only: the word's label in the learner's own language
   // ("subject pronoun, I, 1st person, singular"), shown above the sentence.
   // Null for every other list type, flip questions and older saved quizzes.
@@ -59,6 +63,7 @@ export const TENSES_BY_LANGUAGE: Record<string, { value: string; native: string 
     { value: "future", native: "futuro" },
     { value: "conditional", native: "condicional" },
     { value: "present_subjunctive", native: "presente de subjuntivo" },
+    { value: "past_subjunctive", native: "imperfecto de subjuntivo" },
     { value: "present_perfect", native: "pretérito perfecto" },
   ],
   Portuguese: [
@@ -69,6 +74,7 @@ export const TENSES_BY_LANGUAGE: Record<string, { value: string; native: string 
     { value: "future", native: "futuro" },
     { value: "conditional", native: "condicional" },
     { value: "present_subjunctive", native: "presente do conjuntivo" },
+    { value: "past_subjunctive", native: "pretérito imperfeito do conjuntivo" },
     { value: "future_subjunctive", native: "futuro do conjuntivo" },
     { value: "personal_infinitive", native: "infinitivo pessoal" },
   ],
@@ -87,6 +93,7 @@ export const TENSES_BY_LANGUAGE: Record<string, { value: string; native: string 
     { value: "future", native: "futur simple" },
     { value: "conditional", native: "conditionnel" },
     { value: "present_subjunctive", native: "subjonctif présent" },
+    { value: "past_subjunctive", native: "subjonctif passé" },
     { value: "pluperfect", native: "plus-que-parfait" },
   ],
 };
