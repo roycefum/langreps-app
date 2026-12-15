@@ -64,7 +64,7 @@ export default function ListDetails() {
       } catch {
         // Optional help; stay quiet.
       }
-    }, 500);
+    }, 300);
   }
 
   function applySuggestion() {
