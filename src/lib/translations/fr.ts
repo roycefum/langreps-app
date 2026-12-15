@@ -358,4 +358,5 @@ export const fr = {
   "tts_unavailable_toast": "Pas encore d'audio pour ce mot.",
   "tts_busy_toast": "L'audio est occupé. Réessaie dans une minute.",
   "tts_limit_toast": "La limite d'audios nouveaux d'aujourd'hui est atteinte. Réessaie demain.",
+  "use_suggestion_label": "Utiliser la traduction suggérée : {word}",
 };

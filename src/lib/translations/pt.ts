@@ -358,4 +358,5 @@ export const pt = {
   "tts_unavailable_toast": "Ainda não há áudio para esta palavra.",
   "tts_busy_toast": "O áudio está ocupado. Tenta outra vez dentro de um minuto.",
   "tts_limit_toast": "Atingiste o limite de áudios novos de hoje. Tenta amanhã.",
+  "use_suggestion_label": "Usar a tradução sugerida: {word}",
 };
