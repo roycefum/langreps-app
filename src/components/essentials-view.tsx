@@ -101,7 +101,9 @@ export function EssentialsView() {
   // record of the list (created on first use, never shown in My Lists) so the
   // quiz keeps history and feedback; if that fails the quiz still runs, just
   // unrecorded.
-  async function handleQuiz(categoryKey: string) {
+  // `destination` is where the prepared list goes: straight to the quiz, or to
+  // the Review warm-up (whose end button continues to the same quiz).
+  async function handleQuiz(categoryKey: string, destination: "/generate-quiz" | "/review" = "/generate-quiz") {
     if (!mode || isOpeningRef.current) return;
     isOpeningRef.current = true;
     setBusyKey(categoryKey);
@@ -131,7 +133,7 @@ export function EssentialsView() {
       setTargetLanguage(mode.targetLanguage);
       const type = LIST_TYPES.find((lt) => lt.toLowerCase() === result.list_type);
       if (type) setListType(type as ListType);
-      router.push("/generate-quiz");
+      router.push(destination);
       setTimeout(() => {
         isOpeningRef.current = false;
       }, 600);
@@ -183,6 +185,13 @@ export function EssentialsView() {
                         onPress={() => openWords(item)}
                       >
                         <Text style={shared.secondaryButtonText}>{t("essentials_view_words")}</Text>
+                      </PressButton>
+                      <PressButton
+                        style={[shared.secondaryButton, styles.sizedButton, !!busyKey && shared.primaryButtonDisabled]}
+                        disabled={!!busyKey}
+                        onPress={() => handleQuiz(item.key, "/review")}
+                      >
+                        <Text style={shared.secondaryButtonText}>{t("essentials_review")}</Text>
                       </PressButton>
                       <PressButton
                         style={[
@@ -279,10 +288,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
   },
-  // View and Quiz share one size so the pair reads as a set.
+  // View, Review and Quiz share one size so the set reads as one.
   sizedButton: {
-    minWidth: 92,
-    paddingHorizontal: 18,
+    minWidth: 80,
+    paddingHorizontal: 12,
   },
   quizButton: {
     backgroundColor: colors.generateQuiz,

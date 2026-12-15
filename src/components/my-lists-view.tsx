@@ -1,4 +1,4 @@
-import { Link, useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown, LinearTransition, SlideOutLeft } from "react-native-reanimated";
@@ -89,13 +89,13 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
   // tap went straight to Generate Quiz, with viewing/editing the list only
   // reachable via a separate "Edit" link — combined here since seeing the
   // list you tapped is the more natural default action.
-  async function openList(listId: string) {
+  async function openList(listId: string, destination: "/list-details" | "/review" = "/list-details") {
     if (isBusyRef.current) return;
     isBusyRef.current = true;
     try {
       const list = await apiRequest<SavedList>(`/lists/${listId}`);
       loadList(list);
-      router.push("/list-details");
+      router.push(destination);
       // Deliberately NOT reset immediately here — router.push() returns
       // before the screen actually finishes transitioning away (expo-router
       // keeps this screen mounted underneath), so an impatient second tap
@@ -274,42 +274,55 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
               >
                 <Pressable
                   style={styles.rowMain}
-                  onPress={() =>
-                    selectMode ? toggleSelected(list.id) : openList(list.id)
-                  }
+                  onPress={() => (selectMode ? toggleSelected(list.id) : openList(list.id))}
                 >
-                  <Text style={styles.rowTitle}>{list.name}</Text>
-                  <Text style={shared.hint}>
-                    {languageName(list.source_language)} → {languageName(list.target_language)}
-                  </Text>
+                  <View style={styles.rowTitleRow}>
+                    <Text style={styles.rowTitle}>{list.name}</Text>
+                    <Text style={styles.languagePair}>
+                      {languageName(list.source_language)} → {languageName(list.target_language)}
+                    </Text>
+                    {selectMode && (
+                      <Pressable style={styles.checkbox} onPress={() => toggleSelected(list.id)} hitSlop={8}>
+                        <Text style={styles.checkboxMark}>{selectedIds.has(list.id) ? "☑" : "☐"}</Text>
+                      </Pressable>
+                    )}
+                  </View>
                   <Text style={shared.hint}>
                     {t("last_uploaded_template", { date: new Date(list.last_modified).toLocaleDateString() })}
                   </Text>
                 </Pressable>
-                <Link
-                  href={{
-                    pathname: "/list-history",
-                    params: { listId: list.id, listName: list.name },
-                  }}
-                  asChild
-                >
-                  <Pressable style={styles.tapTarget}>
-                    <Text style={styles.historyText}>{t("progress_link")}</Text>
-                  </Pressable>
-                </Link>
-                <Pressable style={styles.tapTarget} onPress={() => confirmDelete(list)}>
-                  <Text style={styles.deleteText}>{t("delete")}</Text>
-                </Pressable>
-                {selectMode && (
-                  <Pressable
-                    style={styles.checkbox}
-                    onPress={() => toggleSelected(list.id)}
-                    hitSlop={8}
-                  >
-                    <Text style={styles.checkboxMark}>
-                      {selectedIds.has(list.id) ? "☑" : "☐"}
-                    </Text>
-                  </Pressable>
+                {!selectMode && (
+                  <View style={styles.rowActions}>
+                    <View style={styles.rowLinks}>
+                      <Pressable
+                        style={styles.linkTarget}
+                        onPress={() =>
+                          router.push({ pathname: "/list-history", params: { listId: list.id, listName: list.name } })
+                        }
+                      >
+                        <Text style={styles.linkText}>{t("progress_link")}</Text>
+                      </Pressable>
+                      <Pressable style={styles.linkTarget} onPress={() => confirmDelete(list)}>
+                        <Text style={[styles.linkText, styles.deleteText]}>{t("delete")}</Text>
+                      </Pressable>
+                    </View>
+                    <View style={styles.rowButtons}>
+                      <PressButton
+                        style={[shared.secondaryButton, styles.sizedButton]}
+                        onPress={() => openList(list.id, "/review")}
+                      >
+                        <Text style={shared.secondaryButtonText}>{t("review_link")}</Text>
+                      </PressButton>
+                      <PressButton
+                        style={[shared.secondaryButton, styles.sizedButton, styles.viewButton]}
+                        onPress={() => openList(list.id)}
+                      >
+                        <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
+                          {t("essentials_view_words")}
+                        </Text>
+                      </PressButton>
+                    </View>
+                  </View>
                 )}
               </Animated.View>
             ))
@@ -386,34 +399,75 @@ const styles = StyleSheet.create({
     opacity: 1,
     color: colors.primary,
   },
+  // A card like the Essentials ones: details on top, a row of big buttons below.
   row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+    gap: 6,
     backgroundColor: colors.cardBackground,
     borderRadius: 8,
     borderTopWidth: 3,
     borderTopColor: colors.cardAccent,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    gap: 2,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
   },
   rowMain: {
-    flex: 1,
     gap: 2,
   },
-  rowTitle: {
-    fontSize: 16,
-    fontWeight: "600",
+  // Same shape as an Essentials card's title row: name left, small caps tag right.
+  rowTitleRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: 8,
   },
-  historyText: {
+  languagePair: {
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+    color: colors.tertiary,
+  },
+  rowActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 4,
+    gap: 10,
+  },
+  rowLinks: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  linkTarget: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  linkText: {
     color: colors.tertiary,
     fontWeight: "600",
     fontSize: 15,
   },
+  rowButtons: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  // Review and View match the Essentials card buttons.
+  sizedButton: {
+    minWidth: 80,
+    paddingHorizontal: 12,
+  },
+  viewButton: {
+    backgroundColor: colors.generateQuiz,
+    borderBottomColor: colors.generateQuizShadow,
+  },
+  rowTitle: {
+    flexShrink: 1,
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.text,
+  },
   deleteText: {
     color: colors.error,
-    fontWeight: "600",
-    fontSize: 15,
   },
 });
