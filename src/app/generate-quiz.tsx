@@ -3,7 +3,6 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Keyboard,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -12,7 +11,12 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import Animated, { LinearTransition } from "react-native-reanimated";
+import Animated, {
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
 
 import { BackButton } from "@/components/back-button";
 import { CefrLevelPicker } from "@/components/cefr-level-picker";
@@ -21,6 +25,7 @@ import { LanguageSummary } from "@/components/language-picker";
 import { ProgressBar } from "@/components/progress-bar";
 import { GenerateTitle } from "@/components/generate-title";
 import { PressButton } from "@/components/press-button";
+import { IconLabel, PlayIcon } from "@/components/tab-icons";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -46,6 +51,42 @@ type QuizInsight = {
   focus: string | null;
   targetedPairIds: string[];
 };
+
+// The main Generate button: a sparkle that spins and swells while the button
+// is held down and settles back on release, on top of the button's own dip.
+function GenerateButton({
+  label,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  const held = useSharedValue(0);
+  const sparkleStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${held.get() * 90}deg` }, { scale: 1 + held.get() * 0.35 }],
+  }));
+  return (
+    <PressButton
+      style={[shared.primaryButton, shared.generateQuizButton, disabled && shared.primaryButtonDisabled]}
+      disabled={disabled}
+      onPressIn={() => held.set(withSpring(1, { damping: 10, stiffness: 220 }))}
+      onPressOut={() => held.set(withSpring(0, { damping: 6, stiffness: 180 }))}
+      onPress={onPress}
+    >
+      <IconLabel
+        icon={
+          <Animated.View style={sparkleStyle}>
+            <PlayIcon size={24} color="white" />
+          </Animated.View>
+        }
+      >
+        <Text style={shared.primaryButtonText}>{label}</Text>
+      </IconLabel>
+    </PressButton>
+  );
+}
 
 export default function GenerateQuiz() {
   const router = useRouter();
@@ -100,7 +141,11 @@ export default function GenerateQuiz() {
   // Toggles one tense in the selection, keeping the list in the language's own
   // order and never letting it go empty (a verb quiz needs at least one).
   function toggleTense(value: string) {
-    Haptics.selectionAsync().catch(() => {});
+    // A firmer tap when a tense switches on, a lighter tick when it switches off.
+    (verbTenses.includes(value)
+      ? Haptics.selectionAsync()
+      : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    ).catch(() => {});
     setVerbTenses((current) => {
       const next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
       if (next.length === 0) return current;
@@ -351,7 +396,7 @@ export default function GenerateQuiz() {
             {tenseOptions.map((tense) => {
               const selected = verbTenses.includes(tense.value);
               return (
-                <Pressable
+                <PressButton
                   key={tense.value}
                   onPress={() => toggleTense(tense.value)}
                   style={[styles.tenseChip, selected && styles.tenseChipSelected]}
@@ -361,7 +406,7 @@ export default function GenerateQuiz() {
                   <Text style={[styles.tenseChipText, selected && styles.tenseChipTextSelected]}>
                     {tenseLabel(targetLanguage, tense.value)}
                   </Text>
-                </Pressable>
+                </PressButton>
               );
             })}
           </View>
@@ -405,6 +450,9 @@ export default function GenerateQuiz() {
         </Animated.View>
       )}
 
+      </ScrollView>
+
+      {/* Pinned under the scrolling settings so the main button is on screen the moment the page opens. */}
       {error && <Text style={[shared.errorText, styles.centerText]}>{error}</Text>}
 
       <Animated.View style={styles.actions} layout={LinearTransition}>
@@ -412,17 +460,11 @@ export default function GenerateQuiz() {
         generatingBlock
       ) : insight?.message ? (
         <>
-          <PressButton
-            style={[
-              shared.primaryButton,
-              shared.generateQuizButton,
-              cannotGenerate && shared.primaryButtonDisabled,
-            ]}
+          <GenerateButton
+            label={t("target_my_mistakes")}
             disabled={cannotGenerate}
             onPress={() => handleGenerate("targeted")}
-          >
-            <Text style={shared.primaryButtonText}>{t("target_my_mistakes")}</Text>
-          </PressButton>
+          />
           <PressButton
             style={[shared.secondaryButton, cannotGenerate && shared.primaryButtonDisabled]}
             disabled={cannotGenerate}
@@ -432,20 +474,13 @@ export default function GenerateQuiz() {
           </PressButton>
         </>
       ) : (
-        <PressButton
-          style={[
-            shared.primaryButton,
-            shared.generateQuizButton,
-            cannotGenerate && shared.primaryButtonDisabled,
-          ]}
+        <GenerateButton
+          label={t("start_quiz_button")}
           disabled={cannotGenerate}
           onPress={() => handleGenerate("similar")}
-        >
-          <Text style={shared.primaryButtonText}>{t("generate_quiz_title")}</Text>
-        </PressButton>
+        />
       )}
       </Animated.View>
-      </ScrollView>
     </View>
     </TouchableWithoutFeedback>
   );
@@ -479,27 +514,50 @@ const styles = StyleSheet.create({
   tenseField: {
     gap: 8,
   },
+  // A tidy two-column grid: equal-width chips, so which tenses share a line
+  // doesn't depend on how long each name happens to be.
   tenseChips: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    justifyContent: "space-between",
+    rowGap: 6,
   },
+  // Raised like the app's other chunky buttons: a thick darker bottom edge and a
+  // soft shadow; a selected chip is pressed in (thin edge, no shadow).
   tenseChip: {
+    width: "48.5%",
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1.5,
-    borderColor: colors.accent,
-    borderRadius: 20,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    borderBottomWidth: 4,
+    borderColor: colors.tertiary,
+    borderBottomColor: colors.tertiaryShadow,
+    borderRadius: 18,
+    backgroundColor: "#FBF7E6",
+    paddingTop: 4,
+    paddingBottom: 3,
+    paddingHorizontal: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+    elevation: 2,
   },
   tenseChipSelected: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.tertiary,
+    borderBottomWidth: 1.5,
+    paddingTop: 6.5,
+    paddingBottom: 5.5,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   tenseChipText: {
-    fontSize: 16,
-    color: colors.accent,
+    fontSize: 15,
+    color: colors.text,
+    textAlign: "center",
   },
   tenseChipTextSelected: {
-    color: "#fff",
+    fontWeight: "700",
   },
   chooseRow: {
     flexDirection: "row",

@@ -12,7 +12,7 @@ import Animated, {
 import { BackButton } from "@/components/back-button";
 import { PressButton } from "@/components/press-button";
 import { SpeakButton } from "@/components/speak-button";
-import { QuizIcon, ReplayIcon, ShuffleIcon, SkipBackIcon, SkipForwardIcon, SwapIcon } from "@/components/tab-icons";
+import { IconLabel, QuizIcon, ReplayIcon, ShuffleIcon, SkipBackIcon, SkipForwardIcon, SwapIcon } from "@/components/tab-icons";
 import { colors, shared } from "@/constants/styles";
 import { useI18n } from "@/lib/i18n";
 import { quizDirection, useMode } from "@/lib/mode-context";
@@ -30,16 +30,6 @@ function shuffled<T>(items: T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
-}
-
-// An icon beside a button's label.
-function IconLabel({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <View style={styles.iconLabel}>
-      {icon}
-      {children}
-    </View>
-  );
 }
 
 function CardFace({ text, language }: { text: string; language: string }) {
@@ -242,12 +232,6 @@ export default function Review() {
 }
 
 const styles = StyleSheet.create({
-  iconLabel: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-  },
   flex: {
     flex: 1,
   },

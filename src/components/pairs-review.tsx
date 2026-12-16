@@ -7,6 +7,8 @@ import { Dropdown } from "@/components/dropdown";
 import { LanguagePicker } from "@/components/language-picker";
 import { SpeakButton } from "@/components/speak-button";
 import { PressButton } from "@/components/press-button";
+import { IconLabel, ListIcon, QuizIcon, SaveIcon, UndoIcon } from "@/components/tab-icons";
+import { TrashIcon } from "@/components/trash-icon";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -326,13 +328,15 @@ export function PairsReview({ source, children }: PairsReviewProps) {
       {userId && (
         <View style={styles.typeRow}>
           <View style={styles.typeGroup}>
-            <Text style={styles.typeLabel}>{savedListId ? t("list_type_locked_label") : t("list_type_label")}</Text>
-            <Pressable
-              onPress={() => showListTypeExplanation(!!savedListId)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 2 }}
-            >
-              <Text style={styles.infoIcon}>ⓘ</Text>
-            </Pressable>
+            <View style={styles.typeLabelColumn}>
+              <Text style={styles.typeLabel}>{savedListId ? t("list_type_locked_label") : t("list_type_label")}</Text>
+              <Pressable
+                onPress={() => showListTypeExplanation(!!savedListId)}
+                hitSlop={{ top: 6, bottom: 8, left: 8, right: 8 }}
+              >
+                <Text style={styles.infoIcon}>ⓘ</Text>
+              </Pressable>
+            </View>
             <Dropdown
               value={listType}
               onChange={(value) => setListType(value as typeof listType)}
@@ -341,11 +345,14 @@ export function PairsReview({ source, children }: PairsReviewProps) {
               disabled={!!savedListId}
             />
           </View>
-          <Link
-            href="/lists"
-            style={[shared.secondaryButton, shared.myListsButton, styles.myListsInline]}
-          >
-            <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>{t("my_lists_link")}</Text>
+          <Link href="/lists" asChild>
+            <PressButton
+              style={StyleSheet.flatten([shared.secondaryButton, shared.myListsButton, styles.myListsInline])}
+            >
+              <IconLabel icon={<ListIcon size={20} color="white" />}>
+                <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>{t("my_lists_link")}</Text>
+              </IconLabel>
+            </PressButton>
           </Link>
         </View>
       )}
@@ -368,9 +375,11 @@ export function PairsReview({ source, children }: PairsReviewProps) {
             disabled={!name.trim() || isSaving || pairs.length === 0}
             onPress={handleSave}
           >
-            <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
-              {isSaving ? t("saving_ellipsis") : t("save_list")}
-            </Text>
+            <IconLabel icon={<SaveIcon size={20} color="white" />}>
+              <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
+                {isSaving ? t("saving_ellipsis") : t("save_list")}
+              </Text>
+            </IconLabel>
           </PressButton>
         </View>
       )}
@@ -385,11 +394,13 @@ export function PairsReview({ source, children }: PairsReviewProps) {
         disabled={pairs.length < 3 || isSaving}
         onPress={handleGenerateQuiz}
       >
-        <Text style={shared.primaryButtonText}>
-          {pairs.length < 3
-            ? t("add_more_words_to_quiz", { n: 3 - pairs.length })
-            : t("generate_quiz_button")}
-        </Text>
+        <IconLabel icon={<QuizIcon size={22} color="white" />}>
+          <Text style={[shared.primaryButtonText, styles.shrinkText]}>
+            {pairs.length < 3
+              ? t("add_more_words_to_quiz", { n: 3 - pairs.length })
+              : t("generate_quiz_button")}
+          </Text>
+        </IconLabel>
       </PressButton>
 
       <LanguagePicker />
@@ -398,10 +409,14 @@ export function PairsReview({ source, children }: PairsReviewProps) {
 
       <View style={shared.row}>
         <PressButton style={[shared.secondaryButton, styles.rowButton]} onPress={undoLast}>
-          <Text style={shared.secondaryButtonText}>{t("undo_last")}</Text>
+          <IconLabel icon={<UndoIcon size={20} color={colors.text} />}>
+            <Text style={shared.secondaryButtonText}>{t("undo_last")}</Text>
+          </IconLabel>
         </PressButton>
         <PressButton style={[shared.secondaryButton, styles.rowButton]} onPress={clearPairs}>
-          <Text style={shared.secondaryButtonText}>{t("clear_list")}</Text>
+          <IconLabel icon={<TrashIcon size={20} color={colors.text} />}>
+            <Text style={shared.secondaryButtonText}>{t("clear_list")}</Text>
+          </IconLabel>
         </PressButton>
       </View>
 
@@ -418,9 +433,11 @@ export function PairsReview({ source, children }: PairsReviewProps) {
             disabled={isSaving || pairs.length === 0}
             onPress={handleSaveChanges}
           >
-            <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
-              {isSaving ? t("saving_ellipsis") : t("save_changes_button")}
-            </Text>
+            <IconLabel icon={<SaveIcon size={20} color="white" />}>
+              <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
+                {isSaving ? t("saving_ellipsis") : t("save_changes_button")}
+              </Text>
+            </IconLabel>
           </PressButton>
           {saveStatus}
         </>
@@ -576,6 +593,10 @@ export function PairsReview({ source, children }: PairsReviewProps) {
 }
 
 const styles = StyleSheet.create({
+  // Lets a long button label wrap beside its icon rather than overflow.
+  shrinkText: {
+    flexShrink: 1,
+  },
   container: {
     gap: 12,
   },
@@ -731,13 +752,20 @@ const styles = StyleSheet.create({
   },
   typeRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "space-between",
+    gap: 16,
   },
+  // The label with the info icon right under it, then the picker beside them.
   typeGroup: {
+    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 8,
+  },
+  typeLabelColumn: {
+    alignItems: "flex-start",
+    gap: 2,
   },
   typeLabel: {
     fontSize: 15,
@@ -748,6 +776,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.tertiary,
     fontWeight: "700",
-    marginRight: 2,
   },
 });

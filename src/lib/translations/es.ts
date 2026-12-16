@@ -27,6 +27,7 @@ export const es = {
   "list_details_title": "Detalles de la lista",
   "add_to_list": "Añadir a la lista",
   "generate_quiz_title": "Generar cuestionario",
+  "start_quiz_button": "Empezar cuestionario",
   "unsaved_list": "Lista sin guardar",
   "min_words_warning": "Necesitas al menos 3 palabras para generar un cuestionario.",
   "words_in_list": "{n} palabras en esta lista.",

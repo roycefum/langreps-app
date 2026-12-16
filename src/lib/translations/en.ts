@@ -27,6 +27,7 @@ export const en = {
   "list_details_title": "List Details",
   "add_to_list": "Add to list",
   "generate_quiz_title": "Generate Quiz",
+  "start_quiz_button": "Start Quiz",
   "unsaved_list": "Unsaved list",
   "min_words_warning": "You need at least 3 words to generate a quiz.",
   "words_in_list": "{n} words in this list.",

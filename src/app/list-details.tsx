@@ -15,6 +15,7 @@ import Animated, {
 import { BackButton } from "@/components/back-button";
 import { PairsReview } from "@/components/pairs-review";
 import { PressButton } from "@/components/press-button";
+import { IconLabel, PlusIcon } from "@/components/tab-icons";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -221,7 +222,9 @@ export default function ListDetails() {
             addLayout.current = { y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height };
           }}
         >
-          <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>{t("add_to_list")}</Text>
+          <IconLabel icon={<PlusIcon size={20} color="white" />}>
+            <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>{t("add_to_list")}</Text>
+          </IconLabel>
         </PressButton>
       </PairsReview>
       {Platform.OS === "ios" && <Animated.View style={keyboardSpace} />}

@@ -27,6 +27,7 @@ export const fr = {
   "list_details_title": "Détails de la liste",
   "add_to_list": "Ajouter à la liste",
   "generate_quiz_title": "Générer un quiz",
+  "start_quiz_button": "Commencer le quiz",
   "unsaved_list": "Liste non enregistrée",
   "min_words_warning": "Il te faut au moins 3 mots pour générer un quiz.",
   "words_in_list": "{n} mots dans cette liste.",

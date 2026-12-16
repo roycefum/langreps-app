@@ -24,7 +24,8 @@
 26,login.tsx,account_created_message,Account created — log in below.,Cuenta creada — inicia sesión abajo.,Compte créé — connecte-toi ci-dessous.,Conta criada — inicia sessão abaixo.,
 27,list-details.tsx,list_details_title,List Details,Detalles de la lista,Détails de la liste,Detalhes da lista,"Renamed from add_words_title/Add Words — screen now also used to view/manage an existing saved list, not just build a new one"
 28,list-details.tsx,add_to_list,Add to list,Añadir a la lista,Ajouter à la liste,Adicionar à lista,Reused on paste-text.tsx
-48,generate-quiz.tsx,generate_quiz_title,Generate Quiz,Generar cuestionario,Générer un quiz,Gerar teste,Also reused as button label
+48,generate-quiz.tsx,generate_quiz_title,Generate Quiz,Generar cuestionario,Générer un quiz,Gerar teste,Screen title (button now uses start_quiz_button)
+416,generate-quiz.tsx,start_quiz_button,Start Quiz,Empezar cuestionario,Commencer le quiz,Começar o teste,Button that generates the quiz (screen title stays Generate Quiz); FR/PT unreviewed
 49,generate-quiz.tsx,unsaved_list,Unsaved list,Lista sin guardar,Liste non enregistrée,Lista não guardada,Fallback when no list name
 50,generate-quiz.tsx,min_words_warning,You need at least 3 words to generate a quiz.,Necesitas al menos 3 palabras para generar un cuestionario.,Il te faut au moins 3 mots pour générer un quiz.,Precisas de pelo menos 3 palavras para gerar um teste.,
 51,generate-quiz.tsx,words_in_list,{n} words in this list.,{n} palabras en esta lista.,{n} mots dans cette liste.,{n} palavras nesta lista.,Template with pluralization

@@ -27,6 +27,7 @@ export const pt = {
   "list_details_title": "Detalhes da lista",
   "add_to_list": "Adicionar à lista",
   "generate_quiz_title": "Gerar teste",
+  "start_quiz_button": "Começar o teste",
   "unsaved_list": "Lista não guardada",
   "min_words_warning": "Precisas de pelo menos 3 palavras para gerar um teste.",
   "words_in_list": "{n} palavras nesta lista.",

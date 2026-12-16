@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Line, Path, Polygon, Polyline, Rect } from "react-native-svg";
 
 type IconProps = { size?: number; color: string };
@@ -115,6 +117,51 @@ export function ReplayIcon({ size = 18, color }: IconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
       <Polyline points="1 4 1 10 7 10" />
       <Path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+    </Svg>
+  );
+}
+
+// For the Save / Save Changes buttons: a floppy disk.
+export function SaveIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+      <Polyline points="17 21 17 13 7 13 7 21" />
+      <Polyline points="7 3 7 8 15 8" />
+    </Svg>
+  );
+}
+
+// For Undo last: a curved arrow turning back.
+export function UndoIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Polyline points="9 14 4 9 9 4" />
+      <Path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+    </Svg>
+  );
+}
+
+// An icon beside a button's label, centred.
+export function IconLabel({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <View style={iconLabelStyles.row}>
+      {icon}
+      {children}
+    </View>
+  );
+}
+
+const iconLabelStyles = StyleSheet.create({
+  // maxWidth lets a long label wrap inside the row instead of pushing the icon to the edge.
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, maxWidth: "100%" },
+});
+
+// For Start Quiz / Target My Mistakes: a play triangle.
+export function PlayIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color} stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Polygon points="7 4 20 12 7 20 7 4" />
     </Svg>
   );
 }
