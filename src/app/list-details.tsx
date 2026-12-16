@@ -1,6 +1,16 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Dimensions, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Dimensions, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import Animated, {
+  scrollTo,
+  useAnimatedKeyboard,
+  useAnimatedReaction,
+  useAnimatedRef,
+  useAnimatedStyle,
+  useScrollOffset,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { BackButton } from "@/components/back-button";
 import { PairsReview } from "@/components/pairs-review";
@@ -17,49 +27,69 @@ export default function ListDetails() {
   const [sourceWord, setSourceWord] = useState("");
   const [targetWord, setTargetWord] = useState("");
   const sourceInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const entryRef = useRef<React.ComponentRef<typeof View>>(null);
-
-  // When a word box gets focus, scroll so the Add button ends just above the
-  // keyboard, with both boxes (and any suggestion chip) above it. iOS alone
-  // only scrolls far enough to show the focused box. Runs once the keyboard
-  // has had time to open, so its height is known.
   const entryLayout = useRef({ y: 0 });
   const addLayout = useRef({ y: 0, height: 0 });
 
-  function scrollAddButtonAboveKeyboard(keyboardHeight: number) {
-    const scroll = scrollRef.current;
-    const inner = scroll?.getInnerViewRef();
-    const entry = entryRef.current;
-    if (!scroll || !inner || !entry) return;
-    const keyboardTop = Dimensions.get("window").height - keyboardHeight;
-    entry.measureLayout(
-      inner,
-      (_x, entryY) => {
-        // The boxes and the Add button share a parent, so their layout offsets
-        // differ by the same amount in the scroll content.
-        const addBottom = entryY + (addLayout.current.y + addLayout.current.height - entryLayout.current.y);
-        scroll.measureInWindow((_sx, scrollY) => {
-          const visibleHeight = keyboardTop - scrollY;
-          scroll.scrollTo({ y: Math.max(0, addBottom + 24 - visibleHeight), animated: true });
-        });
-      },
-      () => {},
-    );
-  }
+  // Keyboard scroll, as one motion (iPhone). While the keyboard slides up, the
+  // page scrolls by a share of the distance equal to how far the keyboard has
+  // come, worked out on the UI thread every frame from the keyboard's own
+  // height. So the two move together, at the same speed and on the same curve,
+  // and the Add button ends just above the keyboard. Starts on touch-down on
+  // the first box, which is before the keyboard begins to open.
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollOffset = useScrollOffset(scrollRef);
+  const keyboard = useAnimatedKeyboard();
+  const active = useSharedValue(0); // 1 while a keyboard scroll is under way
+  const alreadyOpen = useSharedValue(0); // 1: keyboard already up, so animate on a timer instead
+  const progress = useSharedValue(0); // that timer's 0..1
+  const startOffset = useSharedValue(0);
+  const addBottomInWindow = useSharedValue(0);
+  const finalKeyboardHeight = useSharedValue(336); // a typical iPhone keyboard until it has been seen
+  const windowHeight = Dimensions.get("window").height;
 
-  // Focus on the first box: if the keyboard is already up, scroll now;
-  // otherwise wait for it to finish opening so its height is known.
-  function handleFirstBoxFocus() {
-    if (Keyboard.isVisible()) {
-      setTimeout(() => scrollAddButtonAboveKeyboard(Keyboard.metrics()?.height ?? 0), 50);
-      return;
-    }
-    const sub = Keyboard.addListener("keyboardDidShow", (e) => {
-      sub.remove();
-      scrollAddButtonAboveKeyboard(e.endCoordinates.height);
+  useEffect(() => {
+    const remember = (e: { endCoordinates: { height: number } }) => {
+      finalKeyboardHeight.value = e.endCoordinates.height;
+    };
+    const subs = [Keyboard.addListener("keyboardWillShow", remember), Keyboard.addListener("keyboardDidShow", remember)];
+    return () => subs.forEach((sub) => sub.remove());
+  }, [finalKeyboardHeight]);
+
+  useAnimatedReaction(
+    () => {
+      if (!active.get()) return -1;
+      return alreadyOpen.get() ? progress.get() : Math.min(1, keyboard.height.get() / finalKeyboardHeight.get());
+    },
+    (share) => {
+      if (share < 0) return;
+      // How far the page has to move so the Add button ends 24 above the keyboard.
+      const distance = Math.max(0, addBottomInWindow.get() + 24 - (windowHeight - finalKeyboardHeight.get()));
+      scrollTo(scrollRef, 0, startOffset.get() + distance * share, false);
+      if (share >= 1) active.set(0);
+    },
+  );
+
+  const keyboardSpace = useAnimatedStyle(() => ({ height: keyboard.height.get() }));
+
+  function prepareKeyboardScroll() {
+    const entry = entryRef.current;
+    if (Platform.OS !== "ios" || !entry || active.get()) return;
+    // The boxes and the Add button share a parent, so their layout offsets
+    // differ by the same amount on screen.
+    entry.measureInWindow((_x, y) => {
+      addBottomInWindow.set(y + (addLayout.current.y + addLayout.current.height - entryLayout.current.y));
+      startOffset.set(scrollOffset.get());
+      if (Keyboard.isVisible()) {
+        alreadyOpen.set(1);
+        progress.set(0);
+        active.set(1);
+        progress.set(withTiming(1, { duration: 250 }));
+      } else {
+        alreadyOpen.set(0);
+        active.set(1);
+      }
     });
-    setTimeout(() => sub.remove(), 2000); // no keyboard (e.g. hardware keyboard): stop waiting
   }
 
   // A suggested translation for the box the user is NOT typing in. It only
@@ -144,11 +174,10 @@ export default function ListDetails() {
     // The keyboard used to cover the word boxes: on iOS the scroll view now
     // makes room for it and scrolls the focused box into view, and taps on the
     // Add button still register while the keyboard is up.
-    <ScrollView
+    <Animated.ScrollView
       ref={scrollRef}
       style={shared.screen}
       contentContainerStyle={styles.content}
-      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
     >
@@ -170,7 +199,9 @@ export default function ListDetails() {
             placeholderTextColor={colors.placeholder}
             value={sourceWord}
             onChangeText={(text) => handleTyping("source", text)}
-            onFocus={handleFirstBoxFocus}
+            onTouchStart={prepareKeyboardScroll}
+            onFocus={prepareKeyboardScroll}
+            onBlur={() => active.set(0)}
           />
           {chip("source")}
           <TextInput
@@ -193,7 +224,8 @@ export default function ListDetails() {
           <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>{t("add_to_list")}</Text>
         </PressButton>
       </PairsReview>
-    </ScrollView>
+      {Platform.OS === "ios" && <Animated.View style={keyboardSpace} />}
+    </Animated.ScrollView>
   );
 }
 
