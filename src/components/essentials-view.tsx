@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { LanguageForm } from "@/components/language-form";
 
+import { CardsIcon, EyeIcon } from "@/components/tab-icons";
 import { PressButton } from "@/components/press-button";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
@@ -184,14 +185,29 @@ export function EssentialsView() {
                         style={[shared.secondaryButton, styles.sizedButton]}
                         onPress={() => openWords(item)}
                       >
-                        <Text style={shared.secondaryButtonText}>{t("essentials_view_words")}</Text>
+                        <View style={styles.buttonContent}>
+                          <EyeIcon size={16} color={colors.text} />
+                          <Text style={[shared.secondaryButtonText, styles.buttonLabel]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                            {t("essentials_view_words")}
+                          </Text>
+                        </View>
                       </PressButton>
                       <PressButton
-                        style={[shared.secondaryButton, styles.sizedButton, !!busyKey && shared.primaryButtonDisabled]}
+                        style={[
+                          shared.secondaryButton,
+                          shared.myListsButton,
+                          styles.sizedButton,
+                          !!busyKey && shared.primaryButtonDisabled,
+                        ]}
                         disabled={!!busyKey}
                         onPress={() => handleQuiz(item.key, "/review")}
                       >
-                        <Text style={shared.secondaryButtonText}>{t("essentials_review")}</Text>
+                        <View style={styles.buttonContent}>
+                          <CardsIcon size={16} color="white" />
+                          <Text style={[shared.secondaryButtonText, shared.accentButtonText, styles.buttonLabel]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                            {t("essentials_review")}
+                          </Text>
+                        </View>
                       </PressButton>
                       <PressButton
                         style={[
@@ -203,7 +219,7 @@ export function EssentialsView() {
                         disabled={!!busyKey}
                         onPress={() => handleQuiz(item.key)}
                       >
-                        <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
+                        <Text style={[shared.secondaryButtonText, shared.accentButtonText]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                           {isBusy ? t("essentials_preparing") : t("essentials_quiz")}
                         </Text>
                       </PressButton>
@@ -286,12 +302,26 @@ const styles = StyleSheet.create({
   },
   rightButtons: {
     flexDirection: "row",
+    flexShrink: 1,
     gap: 10,
   },
   // View, Review and Quiz share one size so the set reads as one.
   sizedButton: {
-    minWidth: 80,
-    paddingHorizontal: 12,
+    flexShrink: 1,
+    minWidth: 72,
+    height: 48,
+    paddingVertical: 0,
+    paddingHorizontal: 10,
+  },
+  // Icon then label, centred in the button; the label shrinks before the icon does.
+  buttonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+  },
+  buttonLabel: {
+    flexShrink: 1,
   },
   quizButton: {
     backgroundColor: colors.generateQuiz,

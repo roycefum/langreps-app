@@ -7,6 +7,7 @@ import { EssentialsView } from "@/components/essentials-view";
 import { ModeChip } from "@/components/mode-chip";
 import { MyListsView } from "@/components/my-lists-view";
 import { PressButton } from "@/components/press-button";
+import { ListIcon, StarIcon } from "@/components/tab-icons";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -72,12 +73,14 @@ export default function Lists() {
           style={[styles.tab, tab === "mine" && styles.tabActive]}
           onPress={() => setTab("mine")}
         >
+          <ListIcon color={tab === "mine" ? "white" : colors.text} />
           <Text style={[styles.tabText, tab === "mine" && styles.tabTextActive]}>{t("my_lists")}</Text>
         </Pressable>
         <Pressable
           style={[styles.tab, tab === "essentials" && styles.tabActive]}
           onPress={() => setTab("essentials")}
         >
+          <StarIcon color={tab === "essentials" ? "white" : colors.text} />
           <Text style={[styles.tabText, tab === "essentials" && styles.tabTextActive]}>
             {t("essentials")}
           </Text>
@@ -116,6 +119,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     borderRadius: 10,
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 7,
     alignItems: "center",
     backgroundColor: colors.secondaryBackground,
   },

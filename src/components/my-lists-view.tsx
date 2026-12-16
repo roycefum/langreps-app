@@ -3,7 +3,10 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown, LinearTransition, SlideOutLeft } from "react-native-reanimated";
 
+import { ClockHistoryIcon } from "@/components/clock-history-icon";
 import { PressButton } from "@/components/press-button";
+import { CardsIcon, EyeIcon } from "@/components/tab-icons";
+import { TrashIcon } from "@/components/trash-icon";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -202,7 +205,10 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
       {!isLoading && (
         <View style={styles.section}>
           <PressButton style={shared.primaryButton} onPress={startNewList}>
-            <Text style={shared.primaryButtonText}>{t("add_words_manually")}</Text>
+            <Text style={shared.primaryButtonText}>
+              <Text style={styles.plusSign}>+  </Text>
+              {t("add_words_manually")}
+            </Text>
           </PressButton>
 
           {lists.length > 0 && selectMode && (
@@ -293,34 +299,49 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
                 </Pressable>
                 {!selectMode && (
                   <View style={styles.rowActions}>
-                    <View style={styles.rowLinks}>
+                    <View style={styles.rowButtons}>
+                      <PressButton
+                        style={[shared.secondaryButton, styles.sizedButton, styles.viewButton]}
+                        onPress={() => openList(list.id)}
+                      >
+                        <View style={styles.buttonContent}>
+                          <EyeIcon size={16} color="white" />
+                          <Text style={[shared.secondaryButtonText, shared.accentButtonText, styles.buttonLabel]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                            {t("essentials_view_words")}
+                          </Text>
+                        </View>
+                      </PressButton>
+                      <PressButton
+                        style={[shared.secondaryButton, shared.myListsButton, styles.sizedButton]}
+                        onPress={() => openList(list.id, "/review")}
+                      >
+                        <View style={styles.buttonContent}>
+                          <CardsIcon size={16} color="white" />
+                          <Text style={[shared.secondaryButtonText, shared.accentButtonText, styles.buttonLabel]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                            {t("review_link")}
+                          </Text>
+                        </View>
+                      </PressButton>
+                    </View>
+                    <View style={styles.rowIcons}>
                       <Pressable
                         style={styles.linkTarget}
                         onPress={() =>
                           router.push({ pathname: "/list-history", params: { listId: list.id, listName: list.name } })
                         }
+                        accessibilityRole="button"
+                        accessibilityLabel={t("progress_link")}
                       >
-                        <Text style={styles.linkText}>{t("progress_link")}</Text>
+                        <ClockHistoryIcon />
                       </Pressable>
-                      <Pressable style={styles.linkTarget} onPress={() => confirmDelete(list)}>
-                        <Text style={[styles.linkText, styles.deleteText]}>{t("delete")}</Text>
+                      <Pressable
+                        style={styles.trashTarget}
+                        onPress={() => confirmDelete(list)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("delete")}
+                      >
+                        <TrashIcon />
                       </Pressable>
-                    </View>
-                    <View style={styles.rowButtons}>
-                      <PressButton
-                        style={[shared.secondaryButton, styles.sizedButton]}
-                        onPress={() => openList(list.id, "/review")}
-                      >
-                        <Text style={shared.secondaryButtonText}>{t("review_link")}</Text>
-                      </PressButton>
-                      <PressButton
-                        style={[shared.secondaryButton, styles.sizedButton, styles.viewButton]}
-                        onPress={() => openList(list.id)}
-                      >
-                        <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>
-                          {t("essentials_view_words")}
-                        </Text>
-                      </PressButton>
                     </View>
                   </View>
                 )}
@@ -337,6 +358,10 @@ export function MyListsView({ onBrowseEssentials }: { onBrowseEssentials: () => 
 const styles = StyleSheet.create({
   scroll: {
     flex: 1,
+  },
+  plusSign: {
+    fontSize: 22,
+    fontWeight: "800",
   },
   content: {
     gap: 16,
@@ -430,32 +455,46 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
     marginTop: 4,
-    gap: 10,
-  },
-  rowLinks: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: 4,
   },
   linkTarget: {
     minHeight: 44,
+    minWidth: 44,
+    alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 6,
   },
-  linkText: {
-    color: colors.tertiary,
-    fontWeight: "600",
-    fontSize: 15,
-  },
+  // Flashcards and View sit together on the left; the two icons stay at the right.
   rowButtons: {
     flexDirection: "row",
-    gap: 10,
+    alignItems: "center",
+    flexShrink: 1,
+    gap: 8,
+  },
+  rowIcons: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: "auto",
   },
   // Review and View match the Essentials card buttons.
   sizedButton: {
-    minWidth: 80,
-    paddingHorizontal: 12,
+    flexShrink: 1,
+    minWidth: 72,
+    height: 48,
+    paddingVertical: 0,
+    paddingHorizontal: 10,
+  },
+  // Icon then label, centred in the button; the label shrinks before the icon does.
+  buttonContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+  },
+  buttonLabel: {
+    flexShrink: 1,
   },
   viewButton: {
     backgroundColor: colors.generateQuiz,
@@ -467,7 +506,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.text,
   },
-  deleteText: {
-    color: colors.error,
+  // Beside the list-level buttons (not the Quiz History link) so it reads as "delete this list".
+  trashTarget: {
+    minHeight: 44,
+    minWidth: 36,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
