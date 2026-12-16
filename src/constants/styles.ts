@@ -107,15 +107,22 @@ export const shared = StyleSheet.create({
     color: colors.text,
   },
   // The boxes words are typed into on the list builder: the main thing on that
-  // screen, so bigger type, more padding and a heavier near-black outline than
-  // the plain input.
+  // screen, so bigger type and more padding than the plain input. Styled like
+  // an index card resting on the page: a lighter paper fill, a softer border
+  // and a small drop shadow.
   wordInput: {
-    borderWidth: 2.5,
-    borderColor: colors.text,
+    backgroundColor: "#FCFAEF",
+    borderWidth: 1.5,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingVertical: 20,
     paddingHorizontal: 16,
     fontSize: 24,
+    shadowColor: colors.text,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.18,
+    shadowRadius: 5,
+    elevation: 3,
   },
   primaryButton: {
     backgroundColor: colors.primary,
