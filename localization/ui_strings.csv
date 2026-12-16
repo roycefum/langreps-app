@@ -358,9 +358,9 @@
 392,speak-button.tsx,tts_busy_toast,Audio is busy. Try again in a minute.,El audio está ocupado. Inténtalo de nuevo en un minuto.,L'audio est occupé. Réessaie dans une minute.,O áudio está ocupado. Tenta outra vez dentro de um minuto.,Speaker button: the server's text-to-speech quota is temporarily used up
 393,speak-button.tsx,tts_limit_toast,Today's limit for new audio is reached. Try again tomorrow.,Has alcanzado el límite de audios nuevos de hoy. Inténtalo mañana.,La limite d'audios nouveaux d'aujourd'hui est atteinte. Réessaie demain.,Atingiste o limite de áudios novos de hoje. Tenta amanhã.,Speaker button: this user's daily limit for generating new audio
 394,list-details.tsx,use_suggestion_label,Use suggested translation: {word},Usar la traducción sugerida: {word},Utiliser la traduction suggérée : {word},Usar a tradução sugerida: {word},Accessibility label of the suggestion chip under a word box; {word} is the suggestion
-395,essentials-view.tsx,essentials_review,Review,Repasar,Réviser,Rever,Card button: flip through the list's words before a quiz
-396,my-lists-view.tsx,review_link,Review,Repasar,Réviser,Rever,Row action on a saved list; opens the Review warm-up
-397,review.tsx,review_title,Review,Repasar,Réviser,Rever,Screen title
+395,essentials-view.tsx,essentials_review,Flashcards,Tarjetas,Cartes,Cartões,Card button: flip through the list's words before a quiz
+396,my-lists-view.tsx,review_link,Flashcards,Tarjetas,Cartes,Cartões,Row action on a saved list; opens the Review warm-up
+397,review.tsx,review_title,Flashcards,Tarjetas,Cartes,Cartões,Screen title
 398,review.tsx,review_empty,This list has no words to review yet.,Esta lista aún no tiene palabras para repasar.,Cette liste ne contient pas encore de mots à réviser.,Esta lista ainda não tem palavras para rever.,
 399,review.tsx,review_progress,Word {current} of {total},Palabra {current} de {total},Mot {current} sur {total},Palavra {current} de {total},Keep {current}/{total} placeholders
 400,review.tsx,review_tap_to_flip,Tap to flip,Toca para girar,Touche pour retourner,Toca para virar,Hint on the card
