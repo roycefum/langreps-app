@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { BackButton } from "@/components/back-button";
 import { PairsReview } from "@/components/pairs-review";
@@ -17,25 +17,6 @@ export default function ListDetails() {
   const [sourceWord, setSourceWord] = useState("");
   const [targetWord, setTargetWord] = useState("");
   const sourceInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
-  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-
-  // The word boxes and Add button sit at the bottom of the screen, so when the
-  // keyboard opens, make room for it (iOS; Android resizes the window itself)
-  // and scroll to the end so both boxes and the Add button stay visible.
-  useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", (e) => {
-      if (Platform.OS === "ios") setKeyboardHeight(e.endCoordinates.height);
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
-    });
-    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () =>
-      setKeyboardHeight(0),
-    );
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
 
   // A suggested translation for the box the user is NOT typing in. It only
   // comes from the user's own typing (setting a box from the chip does not
@@ -116,12 +97,13 @@ export default function ListDetails() {
   }
 
   return (
-    // The keyboard used to cover the second word box: see the keyboard
-    // listeners above. Taps on the Add button still register while it is up.
+    // The keyboard used to cover the word boxes: on iOS the scroll view now
+    // makes room for it and scrolls the focused box into view, and taps on the
+    // Add button still register while the keyboard is up.
     <ScrollView
-      ref={scrollRef}
       style={shared.screen}
-      contentContainerStyle={[styles.content, keyboardHeight > 0 && { paddingBottom: keyboardHeight + 16 }]}
+      contentContainerStyle={styles.content}
+      automaticallyAdjustKeyboardInsets
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
     >
