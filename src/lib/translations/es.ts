@@ -379,5 +379,5 @@ export const es = {
   "tense_past_subjunctive": "Subjuntivo pasado",
   "tenses_label": "Tiempos verbales",
   "verb_choose_label": "Ocultar el tiempo verbal (lo elijo yo)",
-  "verb_choose_hint": "Las preguntas no dirán el tiempo: la frase indica si hace falta subjuntivo o no.",
+  "verb_choose_hint": "Las preguntas no dirán el tiempo: la propia frase indica cuál hace falta.",
 };

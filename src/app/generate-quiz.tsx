@@ -30,7 +30,7 @@ import { usePairs, type VocabPair } from "@/lib/pairs-context";
 import { useQuiz } from "@/lib/quiz-context";
 import { getAdaptiveQuizzesEnabled, getLanguagePairSettings } from "@/lib/settings-storage";
 import { chunk, dedupePairs, sample, stripLeadingArticle } from "@/lib/text";
-import { DEFAULT_CEFR_LEVEL, TENSES_BY_LANGUAGE, type CefrLevel, type Question } from "@/lib/types";
+import { DEFAULT_CEFR_LEVEL, TENSES_BY_LANGUAGE, canChooseTenseFor, type CefrLevel, type Question } from "@/lib/types";
 
 const BATCH_SIZE = 5;
 const DEFAULT_QUIZ_LENGTH = 15;
@@ -92,11 +92,9 @@ export default function GenerateQuiz() {
 
   const tenseOptions = TENSES_BY_LANGUAGE[targetLanguage] ?? [];
   const quizTenses = listType === "Verb" ? verbTenses : [];
-  // "Choose the tense" is offered only for a contrast of moods — a subjunctive
-  // tense plus at least one other — because that is where the sentence really
-  // does decide the answer; two indicative tenses often both fit.
-  const canChooseTense =
-    quizTenses.some((v) => v.endsWith("_subjunctive")) && quizTenses.some((v) => !v.endsWith("_subjunctive"));
+  // "Choose the tense" is offered for a mood contrast or a listed contrast pair
+  // such as preterite/imperfect (see canChooseTenseFor in types.ts).
+  const canChooseTense = canChooseTenseFor(targetLanguage, quizTenses);
   const verbMode = canChooseTense && chooseTense ? "choose" : "conjugate";
 
   // Toggles one tense in the selection, keeping the list in the language's own

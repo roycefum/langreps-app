@@ -379,5 +379,5 @@ export const pt = {
   "tense_past_subjunctive": "Conjuntivo passado",
   "tenses_label": "Tempos verbais",
   "verb_choose_label": "Esconder o tempo verbal (escolho eu)",
-  "verb_choose_hint": "As perguntas não dizem o tempo: a frase indica se é preciso o conjuntivo ou não.",
+  "verb_choose_hint": "As perguntas não dizem o tempo: a própria frase indica qual é preciso.",
 };

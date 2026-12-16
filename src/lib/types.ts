@@ -55,6 +55,20 @@ export const DEFAULT_LIST_TYPE: ListType = "Vocab";
 // fetched, same pattern as CEFR_LEVELS above. Only shown on Generate Quiz
 // for a "verb" list, and only for languages with an entry here (English,
 // Spanish, French for now).
+// Mirrors CONTRAST_PAIRS in the API's core/tenses.py: tense pairs a learner has to
+// tell apart by meaning, so "choose the tense" quizzes make sense for them.
+// A mood contrast (a subjunctive tense against any other) is always allowed.
+const CONTRAST_PAIRS: Record<string, [string, string][]> = {
+  Spanish: [["preterite", "imperfect"]],
+  Portuguese: [["preterite", "imperfect"]],
+  French: [["passe_compose", "imperfect"]],
+};
+
+export function canChooseTenseFor(language: string, tenses: string[]): boolean {
+  const moodContrast = tenses.some((v) => v.endsWith("_subjunctive")) && tenses.some((v) => !v.endsWith("_subjunctive"));
+  return moodContrast || (CONTRAST_PAIRS[language] ?? []).some(([a, b]) => tenses.includes(a) && tenses.includes(b));
+}
+
 export const TENSES_BY_LANGUAGE: Record<string, { value: string; native: string | null }[]> = {
   Spanish: [
     { value: "present", native: "presente" },

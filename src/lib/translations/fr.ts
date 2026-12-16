@@ -379,5 +379,5 @@ export const fr = {
   "tense_past_subjunctive": "Subjonctif passé",
   "tenses_label": "Temps",
   "verb_choose_label": "Masquer le temps (je le choisis)",
-  "verb_choose_hint": "Les questions n'indiqueront pas le temps : la phrase dit s'il faut le subjonctif ou non.",
+  "verb_choose_hint": "Les questions n'indiqueront pas le temps : c'est la phrase elle-même qui dit lequel il faut.",
 };

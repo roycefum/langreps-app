@@ -379,5 +379,5 @@ export const en = {
   "tense_past_subjunctive": "Past Subjunctive",
   "tenses_label": "Tenses",
   "verb_choose_label": "Hide the tense (I choose it)",
-  "verb_choose_hint": "The questions won't name the tense — the sentence tells you whether it needs the subjunctive or not.",
+  "verb_choose_hint": "The questions won't name the tense — the sentence itself tells you which one it needs.",
 };
