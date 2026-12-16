@@ -6,9 +6,11 @@ import { ApiError, apiRequest, hasAuthToken } from "@/lib/api";
 
 // Pronunciation, best source first:
 //   1. a clip already downloaded to this phone,
-//   2. the shared neural-voice clip on the server (GET /tts, no login), downloaded
-//      once and kept, and for a word nobody has played yet, generated once by the
-//      server (POST /tts, signed-in users only) and then shared with everyone,
+//   2. the shared neural-voice clip on the server, kept on the phone once fetched:
+//      signed-in users call POST /tts, which returns the clip, generating it once
+//      for everyone (sent back as audio, so there is no second download) if nobody
+//      has played the word yet; signed-out users can only fetch an existing clip
+//      (GET /tts, no login),
 //   3. the phone's own voice, but only a voice actually made for that language.
 // The phone's engine silently falls back to an English voice when it has none for
 // the language, which reads as Spanish spoken with an English accent, so when no
@@ -97,29 +99,31 @@ async function fetchClip(language: string, text: string): Promise<ClipOutcome> {
   if (file.exists) return { file };
   if (Array.from(text).length > MAX_CLIP_CHARS || !SPEECH_LANGUAGE_CODES[language]) return { reason: "none" };
 
-  const query = `?language=${encodeURIComponent(language)}&text=${encodeURIComponent(text)}`;
-  let url: string | null = null;
+  // Signed in: one request does it all. POST /tts hands back the clip's URL when
+  // someone has already played the word, or makes it and sends the audio itself,
+  // so a new word needs no second lookup and no download. Signed out: only look
+  // for an existing clip (GET /tts needs no login).
+  let clip: { url: string; audio?: string };
   try {
-    url = (await apiRequest<{ url: string }>(`/tts${query}`)).url;
-  } catch (error) {
-    if (!(error instanceof ApiError && error.status === 404)) return { reason: "none" }; // offline or server error
-  }
-
-  if (url === null) {
-    // Nobody has played this word yet: ask the server to make it (once, for everyone).
-    if (!hasAuthToken()) return { reason: "none" };
-    try {
-      url = (await apiRequest<{ url: string }>("/tts", { method: "POST", body: { language, text } })).url;
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 429) return { reason: "limit" };
-      if (error instanceof ApiError && error.status === 503) return { reason: "busy" };
-      return { reason: "none" };
+    if (hasAuthToken()) {
+      clip = await apiRequest<{ url: string; audio?: string }>("/tts", { method: "POST", body: { language, text, return_audio: true } });
+    } else {
+      const query = `?language=${encodeURIComponent(language)}&text=${encodeURIComponent(text)}`;
+      clip = await apiRequest<{ url: string }>(`/tts${query}`);
     }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 429) return { reason: "limit" };
+    if (error instanceof ApiError && error.status === 503) return { reason: "busy" };
+    return { reason: "none" }; // no clip yet for a signed-out user, offline, or a server error
   }
 
   try {
     new Directory(Paths.document, "tts", language).create({ intermediates: true, idempotent: true });
-    await File.downloadFileAsync(url, file);
+    if (clip.audio) {
+      await file.write(clip.audio, { encoding: "base64" });
+    } else {
+      await File.downloadFileAsync(clip.url, file);
+    }
     return { file };
   } catch {
     try {
