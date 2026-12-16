@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LanguageForm } from "@/components/language-form";
 import { ModeChip } from "@/components/mode-chip";
 import { PressButton } from "@/components/press-button";
+import { ListIcon, PlusIcon, QuizIcon } from "@/components/tab-icons";
 import { WobbleTitle } from "@/components/wobble-title";
 import { colors, shared } from "@/constants/styles";
 import { apiRequest } from "@/lib/api";
@@ -152,14 +153,20 @@ export default function Home() {
       {mode && (
         <View style={styles.buttonGroup}>
           <PressButton style={shared.primaryButton} onPress={startFreshList}>
-            <Text style={styles.homeButtonText}>{t("add_words_manually")}</Text>
+            <View style={styles.homeButtonRow}>
+                <PlusIcon size={24} color="white" />
+                <Text style={styles.homeButtonText}>{t("add_words_manually")}</Text>
+              </View>
           </PressButton>
           {/* Shown to everyone — it holds both the learner's own lists and the
               Essentials, which anyone can quiz; saving progress is what asks
               for an account. */}
           <Link href="/lists" asChild>
             <PressButton style={libraryButtonStyle}>
-              <Text style={styles.homeButtonText}>{t("lists")}</Text>
+              <View style={styles.homeButtonRow}>
+                <ListIcon size={24} color="white" />
+                <Text style={styles.homeButtonText}>{t("lists")}</Text>
+              </View>
             </PressButton>
           </Link>
           {/* One button that always works: "Take a Quiz" (straight to the
@@ -168,13 +175,19 @@ export default function Home() {
           {hasQuizzes ? (
             <Link href="/my-quizzes" asChild>
               <PressButton style={quizzesButtonStyle}>
+                <View style={styles.homeButtonRow}>
+                <QuizIcon size={24} color="white" />
                 <Text style={styles.homeButtonText}>{t("my_quizzes")}</Text>
+              </View>
               </PressButton>
             </Link>
           ) : (
             <Link href={{ pathname: "/lists", params: { tab: "essentials" } }} asChild>
               <PressButton style={quizzesButtonStyle}>
+                <View style={styles.homeButtonRow}>
+                <QuizIcon size={24} color="white" />
                 <Text style={styles.homeButtonText}>{t("take_a_quiz_button")}</Text>
+              </View>
               </PressButton>
             </Link>
           )}
@@ -221,6 +234,12 @@ const styles = StyleSheet.create({
   homeButtonText: {
     ...shared.primaryButtonText,
     fontSize: 22,
+  },
+  homeButtonRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
   },
   container: {
     alignItems: "center",

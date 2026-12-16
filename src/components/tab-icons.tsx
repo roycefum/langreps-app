@@ -1,4 +1,4 @@
-import Svg, { Circle, Line, Path, Polygon, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Path, Polygon, Polyline, Rect } from "react-native-svg";
 
 type IconProps = { size?: number; color: string };
 
@@ -41,6 +41,80 @@ export function CardsIcon({ size = 18, color }: IconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
       <Rect x="3" y="8" width="14" height="13" rx="2" />
       <Path d="M7 4h12a2 2 0 0 1 2 2v11" />
+    </Svg>
+  );
+}
+
+// For the New List button on Home.
+export function PlusIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+      <Line x1="12" y1="5" x2="12" y2="19" />
+      <Line x1="5" y1="12" x2="19" y2="12" />
+    </Svg>
+  );
+}
+
+// For the Quizzes / Take a Quiz button on Home: a clipboard with a tick.
+export function QuizIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <Rect x="8" y="2" width="8" height="4" rx="1" />
+      <Path d="M9 14l2 2 4-4" />
+    </Svg>
+  );
+}
+
+// Transport-style icons for the Flashcards controls (common audio/video shapes).
+export function SkipBackIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Polygon points="19 20 9 12 19 4 19 20" fill={color} />
+      <Line x1="5" y1="19" x2="5" y2="5" />
+    </Svg>
+  );
+}
+
+export function SkipForwardIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Polygon points="5 4 15 12 5 20 5 4" fill={color} />
+      <Line x1="19" y1="5" x2="19" y2="19" />
+    </Svg>
+  );
+}
+
+export function ShuffleIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Polyline points="16 3 21 3 21 8" />
+      <Line x1="4" y1="20" x2="21" y2="3" />
+      <Polyline points="21 16 21 21 16 21" />
+      <Line x1="15" y1="15" x2="21" y2="21" />
+      <Line x1="4" y1="4" x2="9" y2="9" />
+    </Svg>
+  );
+}
+
+// Swap which side shows first (the repeat shape).
+export function SwapIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Polyline points="17 1 21 5 17 9" />
+      <Path d="M3 11V9a4 4 0 0 1 4-4h14" />
+      <Polyline points="7 23 3 19 7 15" />
+      <Path d="M21 13v2a4 4 0 0 1-4 4H3" />
+    </Svg>
+  );
+}
+
+// Start over (the replay shape).
+export function ReplayIcon({ size = 18, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+      <Polyline points="1 4 1 10 7 10" />
+      <Path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
     </Svg>
   );
 }

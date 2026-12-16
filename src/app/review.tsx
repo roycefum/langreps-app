@@ -12,6 +12,7 @@ import Animated, {
 import { BackButton } from "@/components/back-button";
 import { PressButton } from "@/components/press-button";
 import { SpeakButton } from "@/components/speak-button";
+import { QuizIcon, ReplayIcon, ShuffleIcon, SkipBackIcon, SkipForwardIcon, SwapIcon } from "@/components/tab-icons";
 import { colors, shared } from "@/constants/styles";
 import { useI18n } from "@/lib/i18n";
 import { quizDirection, useMode } from "@/lib/mode-context";
@@ -29,6 +30,16 @@ function shuffled<T>(items: T[]): T[] {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+// An icon beside a button's label.
+function IconLabel({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <View style={styles.iconLabel}>
+      {icon}
+      {children}
+    </View>
+  );
 }
 
 function CardFace({ text, language }: { text: string; language: string }) {
@@ -152,10 +163,14 @@ export default function Review() {
             style={[shared.primaryButton, shared.generateQuizButton]}
             onPress={() => router.push("/generate-quiz")}
           >
-            <Text style={shared.primaryButtonText}>{t("review_quiz_this_list")}</Text>
+            <IconLabel icon={<QuizIcon size={22} color="white" />}>
+              <Text style={shared.primaryButtonText}>{t("review_quiz_this_list")}</Text>
+            </IconLabel>
           </PressButton>
           <PressButton style={shared.secondaryButton} onPress={() => go(0)}>
-            <Text style={shared.secondaryButtonText}>{t("review_again")}</Text>
+            <IconLabel icon={<ReplayIcon size={20} color={colors.text} />}>
+              <Text style={shared.secondaryButtonText}>{t("review_again")}</Text>
+            </IconLabel>
           </PressButton>
         </View>
       ) : (
@@ -190,12 +205,16 @@ export default function Review() {
               disabled={index === 0}
               onPress={() => go(index - 1)}
             >
-              <Text style={shared.secondaryButtonText}>{t("review_back")}</Text>
+              <IconLabel icon={<SkipBackIcon size={20} color={colors.text} />}>
+                <Text style={shared.secondaryButtonText}>{t("review_back")}</Text>
+              </IconLabel>
             </PressButton>
             <PressButton style={[shared.secondaryButton, styles.flex]} onPress={() => go(index + 1)}>
-              <Text style={shared.secondaryButtonText}>
-                {index === total - 1 ? t("review_finish") : t("review_next")}
-              </Text>
+              <IconLabel icon={<SkipForwardIcon size={20} color={colors.text} />}>
+                <Text style={shared.secondaryButtonText}>
+                  {index === total - 1 ? t("review_finish") : t("review_next")}
+                </Text>
+              </IconLabel>
             </PressButton>
           </View>
 
@@ -204,12 +223,16 @@ export default function Review() {
               style={[shared.secondaryButton, styles.flex, shuffleOn && styles.toggleOn]}
               onPress={toggleShuffle}
             >
-              <Text style={shared.secondaryButtonText}>{t("review_shuffle")}</Text>
+              <IconLabel icon={<ShuffleIcon size={20} color={colors.text} />}>
+                <Text style={shared.secondaryButtonText}>{t("review_shuffle")}</Text>
+              </IconLabel>
             </PressButton>
             <PressButton style={[shared.secondaryButton, styles.flex]} onPress={toggleDirection}>
-              <Text style={shared.secondaryButtonText}>
-                {"⇄ " + upperFirst(t("review_language_first", { language: languageName(frontLanguage) }))}
-              </Text>
+              <IconLabel icon={<SwapIcon size={20} color={colors.text} />}>
+                <Text style={shared.secondaryButtonText}>
+                  {upperFirst(t("review_language_first", { language: languageName(frontLanguage) }))}
+                </Text>
+              </IconLabel>
             </PressButton>
           </View>
         </>
@@ -219,6 +242,12 @@ export default function Review() {
 }
 
 const styles = StyleSheet.create({
+  iconLabel: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
   flex: {
     flex: 1,
   },
