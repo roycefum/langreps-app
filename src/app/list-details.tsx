@@ -17,6 +17,22 @@ export default function ListDetails() {
   const [sourceWord, setSourceWord] = useState("");
   const [targetWord, setTargetWord] = useState("");
   const sourceInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const entryRef = useRef<React.ComponentRef<typeof View>>(null);
+
+  // iOS only scrolls far enough to show the box that has focus, which leaves
+  // the suggestion chip and the Add button hidden under the keyboard. Scroll the
+  // whole word-entry block (both boxes, chip and Add button) to the top of the
+  // screen instead, once the keyboard has had time to open.
+  function scrollEntryIntoView() {
+    const inner = scrollRef.current?.getInnerViewRef();
+    if (!entryRef.current || !inner) return;
+    entryRef.current.measureLayout(
+      inner,
+      (_x, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 16), animated: true }),
+      () => {},
+    );
+  }
 
   // A suggested translation for the box the user is NOT typing in. It only
   // comes from the user's own typing (setting a box from the chip does not
@@ -101,6 +117,7 @@ export default function ListDetails() {
     // makes room for it and scrolls the focused box into view, and taps on the
     // Add button still register while the keyboard is up.
     <ScrollView
+      ref={scrollRef}
       style={shared.screen}
       contentContainerStyle={styles.content}
       automaticallyAdjustKeyboardInsets
@@ -111,7 +128,7 @@ export default function ListDetails() {
       <Text style={shared.title}>{t("list_details_title")}</Text>
 
       <PairsReview source="manual">
-        <View style={styles.wordEntry}>
+        <View ref={entryRef} style={styles.wordEntry}>
           <TextInput
             ref={sourceInputRef}
             style={[shared.input, shared.wordInput]}
@@ -119,6 +136,7 @@ export default function ListDetails() {
             placeholderTextColor={colors.placeholder}
             value={sourceWord}
             onChangeText={(text) => handleTyping("source", text)}
+            onFocus={() => setTimeout(scrollEntryIntoView, 250)}
           />
           {chip("source")}
           <TextInput
@@ -127,6 +145,7 @@ export default function ListDetails() {
             placeholderTextColor={colors.placeholder}
             value={targetWord}
             onChangeText={(text) => handleTyping("target", text)}
+            onFocus={() => setTimeout(scrollEntryIntoView, 250)}
           />
           {chip("target")}
         </View>
