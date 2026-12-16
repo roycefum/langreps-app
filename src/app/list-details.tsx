@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Dimensions, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { BackButton } from "@/components/back-button";
 import { PairsReview } from "@/components/pairs-review";
@@ -17,6 +17,50 @@ export default function ListDetails() {
   const [sourceWord, setSourceWord] = useState("");
   const [targetWord, setTargetWord] = useState("");
   const sourceInputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const entryRef = useRef<React.ComponentRef<typeof View>>(null);
+
+  // When a word box gets focus, scroll so the Add button ends just above the
+  // keyboard, with both boxes (and any suggestion chip) above it. iOS alone
+  // only scrolls far enough to show the focused box. Runs once the keyboard
+  // has had time to open, so its height is known.
+  const entryLayout = useRef({ y: 0 });
+  const addLayout = useRef({ y: 0, height: 0 });
+
+  function scrollAddButtonAboveKeyboard(keyboardHeight: number) {
+    const scroll = scrollRef.current;
+    const inner = scroll?.getInnerViewRef();
+    const entry = entryRef.current;
+    if (!scroll || !inner || !entry) return;
+    const keyboardTop = Dimensions.get("window").height - keyboardHeight;
+    entry.measureLayout(
+      inner,
+      (_x, entryY) => {
+        // The boxes and the Add button share a parent, so their layout offsets
+        // differ by the same amount in the scroll content.
+        const addBottom = entryY + (addLayout.current.y + addLayout.current.height - entryLayout.current.y);
+        scroll.measureInWindow((_sx, scrollY) => {
+          const visibleHeight = keyboardTop - scrollY;
+          scroll.scrollTo({ y: Math.max(0, addBottom + 24 - visibleHeight), animated: true });
+        });
+      },
+      () => {},
+    );
+  }
+
+  // Focus on the first box: if the keyboard is already up, scroll now;
+  // otherwise wait for it to finish opening so its height is known.
+  function handleFirstBoxFocus() {
+    if (Keyboard.isVisible()) {
+      setTimeout(() => scrollAddButtonAboveKeyboard(Keyboard.metrics()?.height ?? 0), 50);
+      return;
+    }
+    const sub = Keyboard.addListener("keyboardDidShow", (e) => {
+      sub.remove();
+      scrollAddButtonAboveKeyboard(e.endCoordinates.height);
+    });
+    setTimeout(() => sub.remove(), 2000); // no keyboard (e.g. hardware keyboard): stop waiting
+  }
 
   // A suggested translation for the box the user is NOT typing in. It only
   // comes from the user's own typing (setting a box from the chip does not
@@ -101,6 +145,7 @@ export default function ListDetails() {
     // makes room for it and scrolls the focused box into view, and taps on the
     // Add button still register while the keyboard is up.
     <ScrollView
+      ref={scrollRef}
       style={shared.screen}
       contentContainerStyle={styles.content}
       automaticallyAdjustKeyboardInsets
@@ -111,7 +156,13 @@ export default function ListDetails() {
       <Text style={shared.title}>{t("list_details_title")}</Text>
 
       <PairsReview source="manual">
-        <View style={styles.wordEntry}>
+        <View
+          ref={entryRef}
+          style={styles.wordEntry}
+          onLayout={(e) => {
+            entryLayout.current = { y: e.nativeEvent.layout.y };
+          }}
+        >
           <TextInput
             ref={sourceInputRef}
             style={[shared.input, shared.wordInput]}
@@ -119,6 +170,7 @@ export default function ListDetails() {
             placeholderTextColor={colors.placeholder}
             value={sourceWord}
             onChangeText={(text) => handleTyping("source", text)}
+            onFocus={handleFirstBoxFocus}
           />
           {chip("source")}
           <TextInput
@@ -131,7 +183,13 @@ export default function ListDetails() {
           {chip("target")}
         </View>
 
-        <PressButton style={[shared.secondaryButton, shared.addActionButton]} onPress={handleAdd}>
+        <PressButton
+          style={[shared.secondaryButton, shared.addActionButton]}
+          onPress={handleAdd}
+          onLayout={(e) => {
+            addLayout.current = { y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height };
+          }}
+        >
           <Text style={[shared.secondaryButtonText, shared.accentButtonText]}>{t("add_to_list")}</Text>
         </PressButton>
       </PairsReview>
@@ -148,7 +206,7 @@ const styles = StyleSheet.create({
   // Tappable suggestion under the box it would fill.
   chip: {
     alignSelf: "flex-start",
-    borderWidth: 1.5,
+    borderWidth: 2.5,
     borderColor: colors.accent,
     borderRadius: 20,
     paddingVertical: 8,
